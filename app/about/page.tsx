@@ -30,7 +30,7 @@ export default function AboutPage() {
         <div className="relative aspect-[4/5] overflow-hidden border border-[var(--color-rule)]">
           <Image
             src="/headshot.jpeg"
-            alt="Griffins Kiptanui Lelgut Too"
+            alt={siteName}
             fill
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 480px"
@@ -38,7 +38,7 @@ export default function AboutPage() {
         </div>
         <div className="space-y-5 text-lg leading-relaxed">
           <p>
-            I&apos;m Griffins Lelgut, a first-generation college student at Cornell.
+            I&apos;m {siteName}, a first-generation college student at Cornell.
             My path runs from Mang&apos;u High School in Kenya to Cornell in Ithaca,
             New York — and the work is to make technology that is reliable,
             people-centered, and useful in the world it lands in.

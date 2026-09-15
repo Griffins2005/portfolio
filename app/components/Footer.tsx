@@ -1,5 +1,5 @@
 import { Github, Linkedin, Mail, Twitter } from "lucide-react";
-import { email, socialUrls } from "@/lib/site";
+import { email, siteName, socialUrls } from "@/lib/site";
 
 const links = [
   { href: `mailto:${email}`, label: email, Icon: Mail, external: false },
@@ -39,7 +39,7 @@ export default function Footer() {
         </nav>
 
         <p className="mt-8 text-center text-[11px] text-[var(--color-ink-muted)] font-[family-name:var(--font-sans)] tracking-wide">
-          Designed and engineered by Griffins Lelgut · {new Date().getFullYear()}
+          Designed and engineered by {siteName} · {new Date().getFullYear()}
         </p>
       </div>
     </footer>

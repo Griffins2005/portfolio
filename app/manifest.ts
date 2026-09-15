@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { defaultDescription, siteName } from "@/lib/site";
+import { defaultDescription, siteName, siteShortName } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${siteName} — Portfolio`,
-    short_name: "Griffins Lelgut",
+    short_name: siteShortName,
     description: defaultDescription,
     start_url: "/",
     display: "standalone",

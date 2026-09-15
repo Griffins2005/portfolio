@@ -5,6 +5,7 @@ import {
   getSiteUrl,
   location,
   siteName,
+  legalName,
   socialUrls,
 
 } from "@/lib/site";
@@ -31,7 +32,9 @@ export default function PersonJsonLd() {
     "@id": `${base}/#person`,
     name: siteName,
     givenName: "Griffins",
-    familyName: "Lelgut Too",
+    additionalName: "K.",
+    familyName: "Lelgut",
+    alternateName: legalName,
     url: base,
     image: `${base}/headshot.jpeg`,
     jobTitle: "Software Engineer",

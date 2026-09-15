@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { roles, stats, work, programs, leadership, fieldNotes } from "@/lib/content";
+import { siteName } from "@/lib/site";
 import OrgLogo from "./components/OrgLogo";
 
 export default function Home() {
@@ -13,7 +14,7 @@ export default function Home() {
         <div className="relative order-2 lg:order-1 mx-auto w-full max-w-sm lg:max-w-none aspect-[4/5] overflow-hidden border border-[var(--color-rule)]">
           <Image
             src="/headshot.jpeg"
-            alt="Griffins Kiptanui Lelgut Too"
+            alt={siteName}
             fill
             className="object-cover object-[center_12%]"
             priority
@@ -26,7 +27,7 @@ export default function Home() {
             Building intelligent systems for the real world.
           </h1>
           <p className="mt-6 text-base sm:text-lg leading-relaxed text-[var(--color-ink-muted)]">
-            Griffins Lelgut builds accountable AI products, validation
+            {siteName} builds accountable AI products, validation
             infrastructure, and human-centered software across research,
             startups, and global engineering teams.
           </p>

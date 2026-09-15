@@ -30,7 +30,7 @@ export default function OgImage() {
             marginBottom: "24px",
           }}
         >
-          GRIFFINS
+          {siteName.toUpperCase()}
         </div>
         <div
           style={{

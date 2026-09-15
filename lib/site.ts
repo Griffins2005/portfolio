@@ -12,8 +12,9 @@ export function getSiteUrl(): string {
   return "http://localhost:3000";
 }
 
-export const siteName = "Griffins Kiptanui Lelgut Too";
-export const siteShortName = "Griffins Lelgut";
+export const siteName = "Griffins K. Lelgut";
+export const siteShortName = "Griffins K. Lelgut";
+export const legalName = "Griffins Kiptanui Lelgut Too";
 export const gradYear = "2028";
 export const location = "Ithaca, NY";
 export const email = "gkl39@cornell.edu";
@@ -38,9 +39,10 @@ export const defaultTitle = `${siteName} | Building Intelligent Systems`;
 export const tagline = "Software Engineering · AI Agents · Full-Stack";
 
 export const defaultDescription =
-  "Magazine portfolio of Griffins Kiptanui Lelgut Too — Cornell Information Science student (’28) building accountable AI products, validation infrastructure, and human-centered software.";
+  "Magazine portfolio of Griffins K. Lelgut — Cornell Information Science student (’28) building accountable AI products, validation infrastructure, and human-centered software.";
 
 export const siteKeywords = [
+  "Griffins K. Lelgut",
   "Griffins Kiptanui Lelgut Too",
   "Griffins Lelgut",
   "Cornell University",

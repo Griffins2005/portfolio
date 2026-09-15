@@ -40,8 +40,8 @@ export default function Navigation() {
           </p>
 
           <Link href="/" className="text-center flex-1" onClick={() => setOpen(false)}>
-            <span className="masthead-title text-4xl sm:text-6xl md:text-7xl text-[var(--color-ink)]">
-              Griffins
+            <span className="masthead-title text-[1.65rem] sm:text-5xl md:text-6xl tracking-[0.1em] sm:tracking-[0.16em] text-[var(--color-ink)]">
+              Griffins K. Lelgut
             </span>
             <span className="mt-1 block text-[10px] sm:text-xs tracking-[0.28em] uppercase font-[family-name:var(--font-sans)] text-[var(--color-ink-muted)]">
               Builder / Student / Problem Solver

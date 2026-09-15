@@ -107,7 +107,7 @@ export const metadata: Metadata = {
   },
   other: {
     "profile:first_name": "Griffins",
-    "profile:last_name": "Lelgut Too",
+    "profile:last_name": "Lelgut",
   },
 };
 
