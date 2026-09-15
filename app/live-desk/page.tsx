@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2, Radio } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 import type { LiveDeskItem } from "@/lib/github";
 
 const POLL_MS = 45_000;
@@ -21,14 +21,12 @@ function formatSyncAge(ms: number) {
   return `${Math.floor(secs / 60)}m ago`;
 }
 
-function formatTime(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60_000);
-  if (mins < 1) return "now";
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
+function formatStamp(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export default function LiveDeskPage() {
@@ -37,20 +35,17 @@ export default function LiveDeskPage() {
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
+  const [filter, setFilter] = useState<"all" | "push" | "pr">("all");
 
   const fetchFeed = useCallback(async (initial = false) => {
     if (!initial) setSyncing(true);
     try {
       const res = await fetch("/api/live-desk", { cache: "no-store" });
       const data = (await res.json()) as ApiOk | ApiErr;
-
       if (!res.ok || "error" in data) {
-        setError(
-          "error" in data ? data.error : "Could not load activity."
-        );
+        setError("error" in data ? data.error : "Could not load activity.");
         return;
       }
-
       setError(null);
       setLastFetchedAt(data.fetchedAt);
       setItems(data.items);
@@ -68,104 +63,132 @@ export default function LiveDeskPage() {
     return () => clearInterval(interval);
   }, [fetchFeed]);
 
+  const visible = useMemo(() => {
+    if (filter === "push") return items.filter((i) => i.type === "PushEvent");
+    if (filter === "pr") return items.filter((i) => i.type.includes("PullRequest"));
+    return items;
+  }, [filter, items]);
+
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-gray-900 pb-4 mb-6">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 tracking-tight">
-              Live Desk
-            </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-900 text-white text-xs font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+      <header className="border-b-2 border-[var(--color-rule)] pb-6 mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-6xl">
+                Live Desk
+              </h1>
+              <span className="mb-2 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] font-[family-name:var(--font-sans)] text-[var(--color-crimson)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-crimson)] opacity-50" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-crimson)]" />
+                </span>
+                Live · GitHub
               </span>
-              Live
-            </span>
+            </div>
+            <p className="mt-3 max-w-xl text-[var(--color-ink-muted)]">
+              A running record of what I am building, testing, learning, and shipping.
+            </p>
           </div>
-          <div className="text-sm text-gray-500">
-            {syncing ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Syncing
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                <Radio className="w-4 h-4" />
-                {lastFetchedAt
-                  ? `Updated ${formatSyncAge(lastFetchedAt)}`
-                  : "Connecting"}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {loading && (
-          <p className="text-sm text-gray-500 flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Loading…
+          <p className="text-[11px] uppercase tracking-[0.14em] font-[family-name:var(--font-sans)] text-[var(--color-ink-muted)]">
+            {syncing ? "Syncing…" : lastFetchedAt ? `Updated ${formatSyncAge(lastFetchedAt)}` : "Connecting"}
+            {" · "}
+            @Griffins2005
           </p>
-        )}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {(
+            [
+              ["all", "All activity"],
+              ["push", "Commits"],
+              ["pr", "Pull requests"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setFilter(id)}
+              className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] font-[family-name:var(--font-sans)] border ${
+                filter === id
+                  ? "bg-[var(--color-ink)] text-[var(--color-paper)] border-[var(--color-ink)]"
+                  : "border-[var(--color-rule)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </header>
 
-        {!loading && error && (
-          <p className="text-sm text-gray-600">{error}</p>
-        )}
-
-        {!loading && !error && items.length === 0 && (
-          <p className="text-sm text-gray-500">No recent activity.</p>
-        )}
-
-        {!loading && !error && items.length > 0 && (
-          <ul className="max-w-3xl divide-y divide-gray-200 border-t border-gray-200">
-            {items.map((item) => {
+      <div className="grid lg:grid-cols-[1.6fr_0.8fr] gap-10">
+        <div>
+          {loading && (
+            <p className="flex items-center gap-2 text-sm text-[var(--color-ink-muted)]">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading dispatches…
+            </p>
+          )}
+          {!loading && error && <p className="text-sm">{error}</p>}
+          {!loading && !error && visible.length === 0 && (
+            <p className="text-sm text-[var(--color-ink-muted)]">No recent activity.</p>
+          )}
+          <ol>
+            {visible.map((item) => {
               const isRedacted = item.visibility !== "public";
-              const tag =
-                item.visibility === "private"
-                  ? "private"
-                  : item.visibility === "external-private"
-                    ? "private collaboration"
-                    : item.visibility === "external"
-                      ? "collaboration"
-                      : null;
-
+              const href = !isRedacted ? item.link || item.repoUrl : undefined;
               return (
                 <li
                   key={item.id}
-                  className="flex items-center justify-between gap-4 py-3.5"
+                  className="grid sm:grid-cols-[7rem_1fr] gap-3 border-b border-[var(--color-rule)] py-6"
                 >
-                  <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                    <p className="text-sm text-gray-900 truncate">
-                      {item.title}
-                    </p>
-                    {tag && (
-                      <span className="text-[10px] text-gray-400 uppercase tracking-wide shrink-0">
-                        {tag}
-                      </span>
-                    )}
-                    {!isRedacted && item.body && (
-                      <span className="hidden sm:inline text-sm text-gray-500 truncate">
-                        · {item.body}
-                      </span>
-                    )}
-                    {!isRedacted && (
-                      <span className="hidden md:inline text-xs text-gray-400 font-mono shrink-0">
-                        · {item.repo.split("/")[1] ?? item.repo}
-                      </span>
-                    )}
-                  </div>
                   <time
                     dateTime={item.createdAt}
-                    className="text-xs text-gray-400 shrink-0 tabular-nums"
+                    className="text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-sans)] text-[var(--color-crimson)]"
                   >
-                    {formatTime(item.createdAt)}
+                    {formatStamp(item.createdAt)}
                   </time>
+                  <div>
+                    <p className="font-[family-name:var(--font-display)] text-xl leading-snug">
+                      {href ? (
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          {item.title}
+                        </a>
+                      ) : (
+                        item.title
+                      )}
+                    </p>
+                    {!isRedacted && item.body && (
+                      <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{item.body}</p>
+                    )}
+                    <p className="mt-2 text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-sans)] text-[var(--color-ink-muted)]">
+                      {isRedacted ? item.visibility.replace("-", " ") : item.repo.split("/")[1] ?? item.repo}
+                    </p>
+                  </div>
                 </li>
               );
             })}
+          </ol>
+        </div>
+
+        <aside className="border border-[var(--color-rule)] p-5 h-fit">
+          <p className="kicker mb-3">Now</p>
+          <ul className="space-y-2 text-sm">
+            <li>Building: agent evaluation and observability</li>
+            <li>Learning: ML systems and AI infrastructure</li>
+            <li>Current focus: ORCA, Noteleaf</li>
           </ul>
-        )}
-      </section>
+          <p className="kicker mt-6 mb-2">Latest</p>
+          <ol className="space-y-2 text-sm text-[var(--color-ink-muted)]">
+            {items.slice(0, 4).map((item) => (
+              <li key={`side-${item.id}`}>{item.title}</li>
+            ))}
+          </ol>
+          <button
+            onClick={() => fetchFeed(false)}
+            className="mt-6 w-full border border-[var(--color-rule)] py-2 text-[11px] uppercase tracking-[0.14em] font-[family-name:var(--font-sans)]"
+          >
+            Retry
+          </button>
+        </aside>
+      </div>
     </div>
   );
 }

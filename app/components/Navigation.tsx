@@ -1,125 +1,123 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { availability, navItems, availabilityFocus } from "@/lib/content";
 
-import { siteShortName } from "@/lib/site";
+function issueDate(now = new Date()) {
+  return now.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+}
 
 export default function Navigation() {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [dateline, setDateline] = useState(issueDate);
 
-  const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/experience", label: "Experience" },
-    { href: "/projects", label: "Projects" },
-    { href: "/live-desk", label: "Live Desk" },
-    { href: "/orgs", label: "Orgs" },
-    { href: "/extracurriculars", label: "Extracurriculars" },
-  ];
-
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  useEffect(() => {
+    setDateline(issueDate());
+    const id = window.setInterval(() => setDateline(issueDate()), 60 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
-    <>
-      <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-sm z-50 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 group" onClick={closeMobileMenu}>
-              <Image
-                src="/g.png"
-                alt={`${siteShortName} — portfolio home`}
-                width={32}
-                height={32}
-                className="object-contain transition-transform group-hover:scale-105"
-                priority
-              />
-              <span className="font-medium text-gray-900 text-sm tracking-tight">
-                Griffins Lelgut
-              </span>
-            </Link>
-
-            {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center space-x-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-4 py-2 text-sm font-medium transition-colors rounded-md ${
-                    pathname === item.href
-                      ? "text-gray-900 bg-gray-50"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-              >
-                Resume
-              </a>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden p-2 text-gray-600 hover:text-gray-900 transition-colors"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              )}
-            </button>
-          </div>
+    <header className="border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3 py-2 text-[10px] sm:text-[11px] font-[family-name:var(--font-sans)] uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
+          <span>Ithaca, New York · {dateline}</span>
+          <span>AI · ML · Software · Research</span>
         </div>
-      </nav>
 
-      {/* Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/20 z-40 md:hidden"
-          onClick={closeMobileMenu}
-        />
-      )}
+        <div className="rule-double" />
 
-      {/* Mobile Menu Panel */}
-      <div
-        className={`fixed top-20 right-0 bottom-0 w-64 bg-white border-l border-gray-100 z-40 transform transition-transform duration-300 ease-in-out md:hidden ${
-          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex flex-col p-6 space-y-1">
+        <div className="flex items-center justify-between py-4 sm:py-5">
+          <p className="hidden md:block max-w-[10rem] text-[11px] leading-snug italic text-[var(--color-ink-muted)]">
+            “Better technology for a more equitable world.”
+          </p>
+
+          <Link href="/" className="text-center flex-1" onClick={() => setOpen(false)}>
+            <span className="masthead-title text-4xl sm:text-6xl md:text-7xl text-[var(--color-ink)]">
+              Griffins
+            </span>
+            <span className="mt-1 block text-[10px] sm:text-xs tracking-[0.28em] uppercase font-[family-name:var(--font-sans)] text-[var(--color-ink-muted)]">
+              Builder / Student / Problem Solver
+            </span>
+          </Link>
+
+          <div className="hidden md:block shrink-0 text-right">
+            <div className="bg-[var(--color-crimson)] px-4 py-2.5 text-[var(--color-paper)]">
+              <p className="whitespace-nowrap text-[10px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.12em] leading-snug">
+                {availability}
+              </p>
+              <p className="mt-1 whitespace-nowrap text-[10px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.12em] leading-snug">
+                {availabilityFocus}
+              </p>
+            </div>
+          </div>
+
+          <button
+            className="md:hidden p-2 text-[var(--color-ink)]"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            {open ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <span className="block w-6 space-y-1.5">
+                <span className="block h-px bg-[var(--color-ink)]" />
+                <span className="block h-px bg-[var(--color-ink)]" />
+                <span className="block h-px bg-[var(--color-ink)]" />
+              </span>
+            )}
+          </button>
+        </div>
+
+        <nav className="hidden md:flex flex-wrap items-center justify-center gap-x-7 gap-y-2 border-y border-[var(--color-rule)] py-3 font-[family-name:var(--font-sans)] text-[11px] uppercase tracking-[0.2em]">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={closeMobileMenu}
-              className={`px-4 py-3 text-base font-medium transition-colors rounded-lg ${
+              className={
                 pathname === item.href
-                  ? "text-gray-900 bg-gray-50"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+                  ? "text-[var(--color-crimson)] font-semibold"
+                  : "text-[var(--color-ink)] hover:text-[var(--color-crimson)]"
+              }
+            >
+              {item.label}
+            </Link>
+          ))}
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--color-ink)] hover:text-[var(--color-crimson)]"
+          >
+            Résumé
+          </a>
+        </nav>
+      </div>
+
+      {open && (
+        <div className="md:hidden border-t border-[var(--color-rule)] bg-[var(--color-paper)] px-6 py-4 space-y-1">
+          <div className="mb-3 bg-[var(--color-crimson)] px-3 py-2 text-[var(--color-paper)]">
+            <p className="text-[10px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.12em] leading-snug">
+              {availability}
+            </p>
+            <p className="mt-1 text-[10px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.12em] leading-snug">
+              {availabilityFocus}
+            </p>
+          </div>
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className={`block py-2 font-[family-name:var(--font-sans)] uppercase tracking-[0.16em] text-sm ${
+                pathname === item.href ? "text-[var(--color-crimson)]" : ""
               }`}
             >
               {item.label}
@@ -129,13 +127,13 @@ export default function Navigation() {
             href="/resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            onClick={closeMobileMenu}
-            className="px-4 py-3 text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
+            onClick={() => setOpen(false)}
+            className="block py-2 font-[family-name:var(--font-sans)] uppercase tracking-[0.16em] text-sm"
           >
-            Resume
+            Résumé
           </a>
         </div>
-      </div>
-    </>
+      )}
+    </header>
   );
 }

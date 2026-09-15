@@ -1,27 +1,38 @@
 import type { MetadataRoute } from "next";
+import { fieldNotes } from "@/lib/content";
 import { getSiteUrl } from "@/lib/site";
 
 const routes: {
-  path: "" | "/experience" | "/projects" | "/live-desk" | "/extracurriculars" | "/orgs";
+  path: "" | "/work" | "/experience" | "/live-desk" | "/journey" | "/toolkit" | "/about" | "/field-notes";
   priority: number;
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
 }[] = [
   { path: "", priority: 1, changeFrequency: "weekly" },
+  { path: "/work", priority: 0.9, changeFrequency: "monthly" },
   { path: "/experience", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/projects", priority: 0.9, changeFrequency: "monthly" },
   { path: "/live-desk", priority: 0.7, changeFrequency: "daily" },
-  { path: "/extracurriculars", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/orgs", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/journey", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/toolkit", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/field-notes", priority: 0.7, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
   const lastModified = new Date();
 
-  return routes.map(({ path, priority, changeFrequency }) => ({
-    url: `${base}${path}`,
-    lastModified,
-    changeFrequency,
-    priority,
-  }));
+  return [
+    ...routes.map(({ path, priority, changeFrequency }) => ({
+      url: `${base}${path}`,
+      lastModified,
+      changeFrequency,
+      priority,
+    })),
+    ...fieldNotes.map((note) => ({
+      url: `${base}/field-notes/${note.slug}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
 }

@@ -1,182 +1,174 @@
 import Image from "next/image";
-import { Github, Linkedin, Mail, Twitter } from "lucide-react";
-import { socialUrls, email } from "@/lib/site";
+import Link from "next/link";
+import { roles, stats, work, programs, leadership, fieldNotes } from "@/lib/content";
+import OrgLogo from "./components/OrgLogo";
 
 export default function Home() {
+  const featured = work.slice(0, 3);
+  const note = fieldNotes[0];
+
   return (
-    <div className="min-h-screen">
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 md:py-32">
-        <div className="grid md:grid-cols-[1.2fr_1fr] gap-10 md:gap-16 items-center">
-          <div className="space-y-8 sm:space-y-10">
-            <div className="space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center space-x-2">
-                <span className="text-lg sm:text-xl" aria-hidden="true">
-                  🇰🇪
-                </span>
-                <span className="text-xs sm:text-sm text-gray-500">
-                  From Kenya to Cornell
-                </span>
-              </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
+      <section className="grid lg:grid-cols-[1.05fr_1.2fr_0.85fr] gap-8 lg:gap-10 items-start border-b-2 border-[var(--color-rule)] pb-10">
+        <div className="relative order-2 lg:order-1 mx-auto w-full max-w-sm lg:max-w-none aspect-[4/5] overflow-hidden border border-[var(--color-rule)]">
+          <Image
+            src="/headshot.jpeg"
+            alt="Griffins Kiptanui Lelgut Too"
+            fill
+            className="object-cover object-[center_12%]"
+            priority
+            sizes="(max-width: 1024px) 100vw, 360px"
+          />
+        </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.1] tracking-tight">
-                <span className="text-gray-900">Griffins</span>{" "}
-                <span className="text-gray-400">Kiptanui</span>
-                <br />
-                <span className="text-gray-900">Lelgut Too</span>
-              </h1>
-
-              <div className="flex flex-wrap gap-2 sm:gap-3 pt-3 sm:pt-4">
-                <span className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-900 text-white text-xs sm:text-sm rounded-full">
-                  Software Engineering
-                </span>
-                <span className="px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm rounded-full">
-                  Full-Stack
-                </span>
-                <span className="px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm rounded-full">
-                  AI Agents
-                </span>
-                <span className="px-3 sm:px-4 py-1.5 sm:py-2 border border-gray-300 text-gray-700 text-xs sm:text-sm rounded-full">
-                  Data Science
-                </span>
-              </div>
-
-              <p className="text-base sm:text-lg text-gray-500 pt-2">
-                B.S. Information Science at Cornell &apos;28. Recently a software
-                engineering intern at Larsen &amp; Toubro Semiconductor Technologies,
-                building AI agent systems and production full-stack software.
-              </p>
-            </div>
-
-            <div className="space-y-2 pt-2">
-              <p className="text-xs font-medium text-gray-500 tracking-wide uppercase">
-                Get in Touch
-              </p>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <a
-                  href={socialUrls.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-full bg-gray-50 hover:bg-gray-900 hover:text-white transition-all"
-                  aria-label="GitHub profile"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-                <a
-                  href={socialUrls.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-full bg-gray-50 hover:bg-gray-900 hover:text-white transition-all"
-                  aria-label="LinkedIn profile"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href={socialUrls.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-full bg-gray-50 hover:bg-gray-900 hover:text-white transition-all"
-                  aria-label="X profile"
-                >
-                  <Twitter className="w-5 h-5" />
-                </a>
-                <a
-                  href={`mailto:${email}`}
-                  className="p-3 rounded-full bg-gray-50 hover:bg-gray-900 hover:text-white transition-all"
-                  aria-label="Email Griffins"
-                >
-                  <Mail className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
+        <div className="order-1 lg:order-2">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] font-bold">
+            Building intelligent systems for the real world.
+          </h1>
+          <p className="mt-6 text-base sm:text-lg leading-relaxed text-[var(--color-ink-muted)]">
+            Griffins Lelgut builds accountable AI products, validation
+            infrastructure, and human-centered software across research,
+            startups, and global engineering teams.
+          </p>
+          <p className="mt-3 kicker">Cornell Bowers CIS · Information Science</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/work"
+              className="bg-[var(--color-crimson)] px-5 py-2.5 text-[11px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.16em] text-[var(--color-paper)]"
+            >
+              Explore the work
+            </Link>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-[var(--color-rule)] px-5 py-2.5 text-[11px] font-[family-name:var(--font-sans)] font-semibold uppercase tracking-[0.16em]"
+            >
+              Download résumé
+            </a>
           </div>
+        </div>
 
-          <div className="relative flex justify-center md:justify-end mt-10 md:mt-0">
-            <div className="relative">
-              <div
-                className="absolute -top-4 -right-4 w-48 sm:w-64 md:w-72 h-48 sm:h-64 md:h-72 bg-yellow-50 rounded-full blur-3xl opacity-50"
-                aria-hidden="true"
-              />
-              <div
-                className="absolute -bottom-4 -left-4 w-40 sm:w-56 md:w-64 h-40 sm:h-56 md:h-64 bg-orange-50 rounded-full blur-3xl opacity-50"
-                aria-hidden="true"
-              />
+        <aside className="order-3 border-l-0 lg:border-l border-[var(--color-rule)] lg:pl-8">
+          <p className="kicker mb-4">The Brief</p>
+          <ul className="space-y-5">
+            {stats.map((s) => (
+              <li key={s.label} className="border-b border-[var(--color-rule)]/30 pb-4">
+                <p className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-crimson)]">
+                  {s.value}
+                </p>
+                <p className="mt-1 text-sm leading-snug text-[var(--color-ink-muted)]">
+                  {s.label}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </section>
 
-              <div className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-3xl overflow-hidden border-4 sm:border-6 md:border-8 border-white shadow-2xl">
-                <Image
-                  src="/headshot.jpeg"
-                  alt="Griffins Kiptanui Lelgut Too — Cornell Information Science student and software developer"
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 768px) 256px, 384px"
-                />
-              </div>
-            </div>
+      <section className="py-12 border-b border-[var(--color-rule)]">
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <p className="kicker">Independent builds</p>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl mt-2">
+              Ideas owned from problem to product.
+            </h2>
           </div>
+          <Link href="/work" className="hidden sm:inline kicker hover:underline">
+            All selected work →
+          </Link>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          {featured.map((item) => (
+            <article key={item.slug} className="border border-[var(--color-rule)] bg-[var(--color-paper-deep)]/40 p-5">
+              <p className="kicker">{item.kicker}</p>
+              <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl">{item.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">{item.blurb}</p>
+              <Link href="/work" className="mt-4 inline-block text-[11px] uppercase tracking-[0.14em] font-[family-name:var(--font-sans)]">
+                Read case study →
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="grid md:grid-cols-[1fr_1.5fr] gap-8 sm:gap-12">
-          <div className="space-y-4 sm:space-y-5">
-            <div className="inline-block">
-              <h2 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">
-                About
-              </h2>
-              <div className="h-1 w-16 sm:w-20 bg-gray-900 rounded-full" />
-            </div>
-            <div className="space-y-3 sm:space-y-4 text-gray-600 leading-relaxed text-sm sm:text-base">
-              <p>
-                I&apos;m a junior at Cornell University studying Information
-                Science. I interned in semiconductor software at LTSCT and in
-                full-stack product at CRAIIVE, and I teach web development at
-                Cornell Bowers CIS.
-              </p>
-              <p>
-                My work spans AI agent systems, automation workflows, and production
-                web and mobile apps. I care about building software that is
-                reliable and useful in the real world.
-              </p>
-            </div>
+      <section className="py-12 border-b border-[var(--color-rule)]">
+        <p className="kicker">The professional desk</p>
+        <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl mt-2 mb-8">
+          Turning complex problems into real-world impact.
+        </h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {roles.map((role) => (
+            <article key={role.org} className="border-t-2 border-[var(--color-rule)] pt-4">
+              <OrgLogo
+                src={role.logo}
+                alt={role.org}
+                mark={"logoMark" in role && role.logoMark}
+                seal={"logoSeal" in role && role.logoSeal}
+                className="mb-3"
+              />
+              <h3 className="font-[family-name:var(--font-display)] text-xl leading-tight">{role.title}</h3>
+              <p className="mt-1 text-sm font-semibold">{role.org}</p>
+              <p className="text-xs text-[var(--color-ink-muted)] mt-1">{role.dates}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">{role.summary}</p>
+            </article>
+          ))}
+        </div>
+        <Link href="/experience" className="mt-8 inline-block kicker">
+          Full professional desk →
+        </Link>
+      </section>
+
+      <section className="py-12 grid lg:grid-cols-[1.4fr_1fr] gap-10">
+        <article>
+          <p className="kicker">Field report</p>
+          <h2 className="font-[family-name:var(--font-display)] text-3xl mt-2">{note.title}</h2>
+          <div className="relative mt-5 aspect-[16/8] overflow-hidden border border-[var(--color-rule)]">
+            <Image src={note.image} alt={note.title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 700px" />
           </div>
-
-          <div className="grid gap-4 sm:gap-6 mt-8 md:mt-0">
-            <div className="p-6 sm:p-8 bg-gray-900 text-white rounded-2xl">
-              <div className="mb-3 sm:mb-4">
-                <h3 className="text-xl sm:text-2xl font-semibold">
-                  Full-Stack Development
-                </h3>
+          <p className="mt-4 text-sm leading-relaxed text-[var(--color-ink-muted)]">{note.dek}</p>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            <a
+              href={note.source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kicker"
+            >
+              Read article →
+            </a>
+            {note.prototype && (
+              <a
+                href={note.prototype.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="kicker"
+              >
+                {note.prototype.label} →
+              </a>
+            )}
+          </div>
+        </article>
+        <div className="space-y-8">
+          <div>
+            <p className="kicker mb-3">Selective programs</p>
+            <ul className="space-y-3">
+              {programs.map((p) => (
+                <li key={p.name} className="border-b border-[var(--color-rule)]/25 pb-3">
+                  <p className="font-semibold">{p.name}</p>
+                  <p className="text-sm text-[var(--color-ink-muted)]">{p.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="kicker mb-3">Leadership & community</p>
+            {leadership.map((l) => (
+              <div key={l.org}>
+                <p className="font-[family-name:var(--font-display)] text-xl">{l.title}</p>
+                <p className="text-sm">{l.org}</p>
+                <p className="text-sm text-[var(--color-ink-muted)] mt-1">{l.detail}</p>
               </div>
-              <p className="text-gray-300 leading-relaxed text-sm sm:text-base">
-                Shipping web and mobile products with React, Next.js, Flutter,
-                FastAPI, and Django — from auth and APIs to production deploys.
-              </p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-              <div className="p-6 sm:p-8 border-2 border-gray-200 rounded-2xl hover:border-gray-900 transition-colors">
-                <div className="mb-3 sm:mb-4">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
-                    AI Agents
-                  </h3>
-                </div>
-                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Building agent debugging, policy gates, and LangGraph
-                  workflows.
-                </p>
-              </div>
-
-              <div className="p-6 sm:p-8 border-2 border-gray-200 rounded-2xl hover:border-gray-900 transition-colors">
-                <div className="mb-3 sm:mb-4">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
-                    Data Science
-                  </h3>
-                </div>
-                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  Modeling, evaluation, and data pipelines in Python.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>

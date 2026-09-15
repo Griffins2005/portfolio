@@ -33,12 +33,12 @@ export const socialUrls = {
   twitter: "https://x.com/K_Griffins8",
 } as const;
 
-export const defaultTitle = `${siteName} | Data Science & Full-Stack Developer`;
+export const defaultTitle = `${siteName} | Building Intelligent Systems`;
 
-export const tagline = "Data Science · Full-Stack · AI · Machine Learning";
+export const tagline = "Software Engineering · AI Agents · Full-Stack";
 
 export const defaultDescription =
-  "Portfolio of Griffins Kiptanui Lelgut Too — Cornell Information Science student (’28). Software engineering internships, AI systems, and full-stack applications."
+  "Magazine portfolio of Griffins Kiptanui Lelgut Too — Cornell Information Science student (’28) building accountable AI products, validation infrastructure, and human-centered software.";
 
 export const siteKeywords = [
   "Griffins Kiptanui Lelgut Too",

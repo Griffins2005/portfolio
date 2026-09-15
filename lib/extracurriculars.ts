@@ -14,7 +14,7 @@ export const activities: Activity[] = [
     date: "November 2025",
     location: "Houston, TX",
     imageDescription:
-      "At AfroTech with Cornell students from Underrepresented Minorities in Computing and Kenyans at AfroTech",
+      "At AfroTech with Cornell students from Underrepresented Minorities in Computing (URMC) and Kenyans at AfroTech",
     images: ["/afrotech-1.png", "/afrotech-2.png"],
   },
   {

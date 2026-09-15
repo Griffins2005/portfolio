@@ -1,18 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Oswald, Playfair_Display, Source_Serif_4, Libre_Franklin } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Navigation from "./components/Navigation";
 import Footer from "./components/Footer";
 import PersonJsonLd from "./components/PersonJsonLd";
-import { defaultDescription, defaultTitle, getSiteUrl, siteKeywords, siteName, twitterHandle } from "@/lib/site";
+import {
+  defaultDescription,
+  defaultTitle,
+  getSiteUrl,
+  siteKeywords,
+  siteName,
+  twitterHandle,
+} from "@/lib/site";
 
-const inter = Inter({ 
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  display: 'swap',
-  variable: '--font-inter',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const oswald = Oswald({
+  subsets: ["latin"],
+  variable: "--font-oswald",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-source-serif",
+  display: "swap",
+});
+
+const franklin = Libre_Franklin({
+  subsets: ["latin"],
+  variable: "--font-franklin",
+  display: "swap",
 });
 
 const site = getSiteUrl();
@@ -88,10 +112,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#171717" },
-  ],
+  themeColor: "#f4ead8",
 };
 
 export default function RootLayout({
@@ -100,13 +121,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className={`${inter.className} bg-neutral-50 text-gray-900 antialiased`}>
+    <html
+      lang="en"
+      className={`${playfair.variable} ${oswald.variable} ${sourceSerif.variable} ${franklin.variable}`}
+    >
+      <body className="min-h-screen text-[var(--color-ink)]">
         <PersonJsonLd />
         <Navigation />
-        <main className="min-h-screen pt-20">
-          {children}
-        </main>
+        <main>{children}</main>
         <Footer />
         <SpeedInsights />
         <Analytics />
