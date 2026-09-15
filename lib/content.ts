@@ -228,6 +228,7 @@ export type FieldNote = {
   kicker: string;
   title: string;
   date: string;
+  dateISO: string;
   dek: string;
   image: string;
   body: string[];
@@ -251,6 +252,7 @@ export const fieldNotes: FieldNote[] = [
     kicker: "SMART · CarbonWatch Kenya",
     title: "The murky business of clean air",
     date: "April 2026",
+    dateISO: "2026-04-22",
     dek: "Cornell Business on CarbonWatch Kenya — the SMART dashboard and SMS/USSD system our team built after field interviews with Kenyan farmers and conservancies.",
     image: "/smart-1.jpg",
     body: [
@@ -277,6 +279,7 @@ export const fieldNotes: FieldNote[] = [
     kicker: "AfroTech 2025 · URMC",
     title: "Houston, URMC, and the Kenyan table",
     date: "November 2025",
+    dateISO: "2025-11-01",
     dek: "Notes from the inaugural AfroTech trip with Underrepresented Minorities in Computing (URMC) — conversations with engineers, a week with Cornell friends, and Kenyans in the room.",
     image: "/afrotech-1.png",
     body: [

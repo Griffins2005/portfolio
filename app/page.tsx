@@ -1,8 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { roles, stats, work, programs, leadership, fieldNotes } from "@/lib/content";
-import { siteName } from "@/lib/site";
+import { createPageMetadata } from "@/lib/seo";
+import { defaultDescription, defaultTitle, siteName } from "@/lib/site";
 import OrgLogo from "./components/OrgLogo";
+
+export const metadata = createPageMetadata({
+  title: defaultTitle,
+  description: defaultDescription,
+  path: "/",
+  absoluteTitle: true,
+  keywords: [
+    "Griffins K. Lelgut",
+    "Cornell software engineer",
+    "SWE intern",
+    "applied AI Cornell",
+    "CarbonWatch Kenya",
+  ],
+});
 
 export default function Home() {
   const featured = work.slice(0, 3);
@@ -14,7 +29,7 @@ export default function Home() {
         <div className="relative order-2 lg:order-1 mx-auto w-full max-w-sm lg:max-w-none aspect-[4/5] overflow-hidden border border-[var(--color-rule)]">
           <Image
             src="/headshot.jpeg"
-            alt={siteName}
+            alt={`${siteName}, Cornell Information Science student in Ithaca, New York`}
             fill
             className="object-cover object-[center_12%]"
             priority
@@ -24,6 +39,7 @@ export default function Home() {
 
         <div className="order-1 lg:order-2">
           <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.95] font-bold">
+            <span className="sr-only">{siteName}. </span>
             Building intelligent systems for the real world.
           </h1>
           <p className="mt-6 text-base sm:text-lg leading-relaxed text-[var(--color-ink-muted)]">

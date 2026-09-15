@@ -5,9 +5,10 @@ import { siteName } from "@/lib/site";
 import { activities } from "@/lib/extracurriculars";
 
 export const metadata = createPageMetadata({
-  title: "Journey",
-  description: `Conferences, field programs, and community — ${siteName}: AfroTech, SMART Kenya, Cornell Blockchain, EAST.`,
+  title: "Journey — AfroTech, SMART Kenya, Cornell",
+  description: `${siteName} at AfroTech with URMC, Cornell SMART carbon-markets fieldwork in Kenya, Cornell Blockchain, EAST, and community at Cornell.`,
   path: "/journey",
+  keywords: ["AfroTech", "SMART Kenya", "Cornell Blockchain", "URMC", "EAST Cornell"],
 });
 
 export default function JourneyPage() {

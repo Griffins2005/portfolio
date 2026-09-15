@@ -22,17 +22,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
-    ...routes.map(({ path, priority, changeFrequency }) => ({
-      url: `${base}${path}`,
+    {
+      url: `${base}/`,
       lastModified,
-      changeFrequency,
-      priority,
-    })),
+      changeFrequency: "weekly",
+      priority: 1,
+      images: [`${base}/headshot.jpeg`],
+    },
+    ...routes
+      .filter((r) => r.path !== "")
+      .map(({ path, priority, changeFrequency }) => ({
+        url: `${base}${path}`,
+        lastModified,
+        changeFrequency,
+        priority,
+      })),
     ...fieldNotes.map((note) => ({
       url: `${base}/field-notes/${note.slug}`,
       lastModified,
       changeFrequency: "monthly" as const,
-      priority: 0.6,
+      priority: 0.65,
+      images: [`${base}${note.image}`],
     })),
   ];
 }

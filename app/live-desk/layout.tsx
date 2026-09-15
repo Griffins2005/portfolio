@@ -3,9 +3,10 @@ import { BreadcrumbJsonLd } from "@/lib/json-ld";
 import { siteName } from "@/lib/site";
 
 export const metadata = createPageMetadata({
-  title: "Live Desk",
-  description: `Real-time GitHub activity feed for ${siteName} — live commits, pull requests, and open-source project updates from Griffins2005 on GitHub.`,
+  title: "Live Desk — GitHub activity",
+  description: `Live GitHub feed for ${siteName} (@Griffins2005): commits, pull requests, and open-source work.`,
   path: "/live-desk",
+  keywords: ["Griffins2005", "GitHub portfolio", "open source"],
 });
 
 export default function LiveDeskLayout({

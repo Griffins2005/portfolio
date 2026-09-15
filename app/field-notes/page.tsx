@@ -5,9 +5,10 @@ import { siteName } from "@/lib/site";
 import { fieldNotes } from "@/lib/content";
 
 export const metadata = createPageMetadata({
-  title: "Field Notes",
-  description: `Field notes — ${siteName} on SMART Kenya, AfroTech, and the work beyond the repo.`,
+  title: "Field Notes — CarbonWatch Kenya and AfroTech",
+  description: `Reporting and field notes by ${siteName} on CarbonWatch Kenya (Cornell SMART) and AfroTech 2025 with URMC.`,
   path: "/field-notes",
+  keywords: ["CarbonWatch Kenya", "Cornell SMART", "AfroTech 2025", "URMC"],
 });
 
 export default function FieldNotesPage() {

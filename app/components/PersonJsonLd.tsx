@@ -34,11 +34,15 @@ export default function PersonJsonLd() {
     givenName: "Griffins",
     additionalName: "K.",
     familyName: "Lelgut",
-    alternateName: legalName,
+    alternateName: [legalName, "Griffins Lelgut", "Griffins Lelgut Too"],
     url: base,
-    image: `${base}/headshot.jpeg`,
-    jobTitle: "Software Engineer",
-    description: `Cornell ${education.degree} student building AI agent systems, test automation, and full-stack applications.`,
+    image: {
+      "@type": "ImageObject",
+      url: `${base}/headshot.jpeg`,
+      caption: siteName,
+    },
+    jobTitle: "Applied AI Engineer",
+    description: defaultDescription,
     email,
     address: {
       "@type": "PostalAddress",
@@ -49,6 +53,20 @@ export default function PersonJsonLd() {
     nationality: {
       "@type": "Country",
       name: "Kenya",
+    },
+    knowsLanguage: ["en", "sw"],
+    alumniOf: {
+      "@type": "EducationalOrganization",
+      name: "Mang'u High School",
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: "KE",
+      },
+    },
+    worksFor: {
+      "@type": "CollegeOrUniversity",
+      name: "Cornell Bowers CIS",
+      url: "https://cis.cornell.edu",
     },
     memberOf: {
       "@type": "CollegeOrUniversity",

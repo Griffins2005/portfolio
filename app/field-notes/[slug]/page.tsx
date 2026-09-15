@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/lib/json-ld";
 import { createPageMetadata } from "@/lib/seo";
 import { fieldNotes } from "@/lib/content";
+import { siteName } from "@/lib/site";
 import SourceEmbed from "@/app/components/SourceEmbed";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,6 +21,11 @@ export async function generateMetadata({ params }: Props) {
     title: note.title,
     description: note.dek,
     path: `/field-notes/${slug}`,
+    type: "article",
+    image: note.image,
+    imageAlt: `${note.title} — ${siteName}`,
+    publishedTime: note.dateISO,
+    keywords: [note.kicker, siteName, "Cornell", "field notes"],
   });
 }
 
@@ -29,21 +36,32 @@ export default async function FieldNotePage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Field Notes", path: "/field-notes" },
+          { name: note.title, path: `/field-notes/${note.slug}` },
+        ]}
+      />
       <p className="kicker">
         <Link href="/field-notes">Field Notes</Link> · {note.date}
       </p>
       <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl sm:text-5xl leading-tight">
         {note.title}
       </h1>
+      <time className="sr-only" dateTime={note.dateISO}>
+        {note.date}
+      </time>
       <p className="mt-4 text-lg italic text-[var(--color-ink-muted)]">{note.dek}</p>
       <div className="relative mt-8 aspect-[16/9] overflow-hidden border border-[var(--color-rule)]">
-        <Image src={note.image} alt={note.title} fill className="object-cover" sizes="800px" />
+        <Image src={note.image} alt={`${note.title} — field photography by ${siteName}`} fill className="object-cover" sizes="800px" />
       </div>
       <div className="mt-8 space-y-5 text-lg leading-relaxed">
         {note.body.map((p) => (
           <p key={p}>{p}</p>
         ))}
       </div>
+      <ArticleJsonLd note={note} />
       {note.prototype && (
         <p className="mt-8">
           <a

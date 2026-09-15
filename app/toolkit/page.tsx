@@ -4,9 +4,10 @@ import { siteName } from "@/lib/site";
 import { programs, toolkit } from "@/lib/content";
 
 export const metadata = createPageMetadata({
-  title: "Toolkit",
-  description: `Technical toolkit and coursework — ${siteName}.`,
+  title: "Toolkit — languages, AI stack, coursework",
+  description: `${siteName}’s stack: Python, TypeScript, React, Next.js, LangGraph, FastAPI, Flutter, plus Cornell math, CS, and NLP coursework.`,
   path: "/toolkit",
+  keywords: ["Python", "LangGraph", "Next.js", "Cornell coursework", "data science"],
 });
 
 export default function ToolkitPage() {

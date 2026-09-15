@@ -1,0 +1,22 @@
+# Griffins K. Lelgut
+
+Cornell Bowers CIS Information Science student (class of 2028). Applied AI Engineer at Cornell. Software engineering internships at Larsen & Toubro Semiconductor Technologies (LTSCT) and CRAIIVE. Path from Mang'u High School, Kenya to Ithaca, New York.
+
+## Site
+- Home: https://griffinslelgut.vercel.app/
+- Work: https://griffinslelgut.vercel.app/work
+- Experience: https://griffinslelgut.vercel.app/experience
+- Field notes: https://griffinslelgut.vercel.app/field-notes
+- About: https://griffinslelgut.vercel.app/about
+- Résumé: https://griffinslelgut.vercel.app/resume.pdf
+
+## Selected work
+- ORCA — AI-agent safety (policy gate + judge)
+- Noteleaf — ambient meeting notes
+- Nestopia — rental marketplace
+- CarbonWatch Kenya — https://carbonwatchkenya.com/
+
+## Contact
+- Email: gkl39@cornell.edu
+- GitHub: https://github.com/Griffins2005
+- LinkedIn: https://www.linkedin.com/in/griffins-kiptanui-374a1a277

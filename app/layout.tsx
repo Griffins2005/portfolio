@@ -53,17 +53,6 @@ export const metadata: Metadata = {
   authors: [{ name: siteName, url: site }],
   creator: siteName,
   publisher: siteName,
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/",
-    },
-  },
   category: "technology",
   robots: {
     index: true,
@@ -108,6 +97,8 @@ export const metadata: Metadata = {
   other: {
     "profile:first_name": "Griffins",
     "profile:last_name": "Lelgut",
+    "geo.region": "US-NY",
+    "geo.placename": "Ithaca",
   },
 };
 

@@ -1,11 +1,13 @@
 import { createPageMetadata } from "@/lib/seo";
-import { BreadcrumbJsonLd } from "@/lib/json-ld";
+import { BreadcrumbJsonLd, WorkListJsonLd } from "@/lib/json-ld";
 import { siteName } from "@/lib/site";
+import { work } from "@/lib/content";
 
 export const metadata = createPageMetadata({
-  title: "Work",
-  description: `Selected work by ${siteName} — ORCA, Noteleaf, Nestopia, CF AI API Copilot, and data projects.`,
+  title: "Work — ORCA, Noteleaf, Nestopia",
+  description: `Selected software by ${siteName}: ORCA agent safety, Noteleaf, Nestopia, Cloudflare AI API Copilot, news summarization, and bank marketing ML.`,
   path: "/work",
+  keywords: ["ORCA AI", "Noteleaf", "Nestopia", "Cloudflare Workers AI", "LangGraph portfolio"],
 });
 
 export default function WorkLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +19,7 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
           { name: "Work", path: "/work" },
         ]}
       />
+      <WorkListJsonLd items={work} />
       {children}
     </>
   );

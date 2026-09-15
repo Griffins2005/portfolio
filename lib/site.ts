@@ -34,33 +34,32 @@ export const socialUrls = {
   twitter: "https://x.com/K_Griffins8",
 } as const;
 
-export const defaultTitle = `${siteName} | Building Intelligent Systems`;
+export const defaultTitle = `${siteName} | Cornell Software & Applied AI Engineer`;
 
 export const tagline = "Software Engineering · AI Agents · Full-Stack";
 
 export const defaultDescription =
-  "Magazine portfolio of Griffins K. Lelgut — Cornell Information Science student (’28) building accountable AI products, validation infrastructure, and human-centered software.";
+  "Griffins K. Lelgut is a Cornell Bowers CIS Information Science student (’28) from Mang’u High School, Kenya. Applied AI at Cornell, SWE intern at LTSCT and CRAIIVE, building ORCA, Noteleaf, Nestopia, and CarbonWatch Kenya. Seeking Summer 2027 SWE and ML internships.";
 
 export const siteKeywords = [
   "Griffins K. Lelgut",
   "Griffins Kiptanui Lelgut Too",
   "Griffins Lelgut",
-  "Cornell University",
+  "Griffins Lelgut Too",
+  "Cornell software engineer",
   "Cornell Information Science",
-  "Data Science",
-  "Interactive Technology and AI",
-  "Machine Learning",
-  "AI Agents",
-  "Full-Stack Developer",
-  "Software Engineer",
+  "Cornell Bowers CIS",
+  "software engineering intern",
+  "machine learning intern",
+  "applied AI engineer",
+  "LTSCT intern",
+  "Larsen & Toubro Semiconductor Technologies",
+  "CRAIIVE",
+  "CarbonWatch Kenya",
+  "Mang'u High School",
+  "AI agents",
   "LangGraph",
-  "Python",
-  "React",
-  "Next.js",
-  "Flutter",
-  "Firebase",
-  "FastAPI",
-  "Kenya",
-  "Ithaca",
-  "Portfolio",
+  "full-stack developer",
+  "Ithaca NY",
+  "Kenya Cornell",
 ] as const;

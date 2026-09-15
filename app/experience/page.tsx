@@ -5,9 +5,15 @@ import { leadership, memberships, programs, roles } from "@/lib/content";
 import OrgLogo from "@/app/components/OrgLogo";
 
 export const metadata = createPageMetadata({
-  title: "Experience",
-  description: `Professional desk — ${siteName}: Applied AI Engineer at Cornell Bowers CIS, LTSCT, CRAIIVE, teaching, and SMART.`,
+  title: "Experience — Cornell, LTSCT, CRAIIVE",
+  description: `${siteName}: Applied AI Engineer at Cornell Bowers CIS, software engineering intern at Larsen & Toubro Semiconductor Technologies and CRAIIVE, TA, and SMART Kenya research.`,
   path: "/experience",
+  keywords: [
+    "Cornell Applied AI Engineer",
+    "LTSCT software intern",
+    "CRAIIVE intern",
+    "SMART Cornell Kenya",
+  ],
 });
 
 export default function ExperiencePage() {
