@@ -498,6 +498,7 @@
     10px 18px 28px rgba(16, 10, 6, 0.28),
     2px 4px 0 rgba(40, 24, 10, 0.08);
   transform: rotate(-0.6deg);
+  pointer-events: auto;
   animation: pad-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
