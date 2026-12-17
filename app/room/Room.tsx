@@ -207,7 +207,7 @@ function Book({
 
 function directoryLine(href: string) {
   if (href.startsWith("mailto:")) return href.slice(7);
-  if (href.startsWith("/")) return "pdf";
+  if (href.startsWith("/")) return href.endsWith(".pdf") ? "pdf" : "page";
   try {
     return new URL(href).host.replace(/^www\./, "");
   } catch {
