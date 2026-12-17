@@ -28,6 +28,12 @@ body {
   background-size: 3px 3px;
 }
 
+body.room-open {
+  overflow: hidden;
+  background: #100b09;
+  background-image: none;
+}
+
 ::selection {
   background: var(--color-crimson);
   color: var(--color-paper);

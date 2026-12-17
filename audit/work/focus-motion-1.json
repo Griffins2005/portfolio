@@ -1,0 +1,194 @@
+[
+  {
+    "name": "rest -> computer",
+    "seconds": 0.6,
+    "metres": 0.272,
+    "peakSpeed": 0.849,
+    "peakOverMean": 1.87,
+    "peakAccel": 4.35,
+    "worstStep": 0.085,
+    "peakTurn": 19.6,
+    "peakTurnAccel": 100,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      30,
+      40
+    ]
+  },
+  {
+    "name": "rest -> work",
+    "seconds": 0.633,
+    "metres": 0.424,
+    "peakSpeed": 1.248,
+    "peakOverMean": 1.87,
+    "peakAccel": 6.04,
+    "worstStep": 0.081,
+    "peakTurn": 47.9,
+    "peakTurnAccel": 232,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      28,
+      40
+    ]
+  },
+  {
+    "name": "rest -> shelf",
+    "seconds": 0.75,
+    "metres": 0.494,
+    "peakSpeed": 1.249,
+    "peakOverMean": 1.9,
+    "peakAccel": 5.18,
+    "worstStep": 0.069,
+    "peakTurn": 22,
+    "peakTurnAccel": 91,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      40,
+      40
+    ]
+  },
+  {
+    "name": "rest -> tv",
+    "seconds": 1.15,
+    "metres": 0.439,
+    "peakSpeed": 0.715,
+    "peakOverMean": 1.87,
+    "peakAccel": 1.91,
+    "worstStep": 0.045,
+    "peakTurn": 135,
+    "peakTurnAccel": 361,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      32,
+      40
+    ]
+  },
+  {
+    "name": "rest -> phone",
+    "seconds": 1.45,
+    "metres": 0.964,
+    "peakSpeed": 1.25,
+    "peakOverMean": 1.88,
+    "peakAccel": 2.66,
+    "worstStep": 0.035,
+    "peakTurn": 119.7,
+    "peakTurnAccel": 255,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      34,
+      40
+    ]
+  },
+  {
+    "name": "rest -> globe",
+    "seconds": 1.267,
+    "metres": 0.843,
+    "peakSpeed": 1.25,
+    "peakOverMean": 1.88,
+    "peakAccel": 3.04,
+    "worstStep": 0.041,
+    "peakTurn": 30.8,
+    "peakTurnAccel": 75,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      32,
+      40
+    ]
+  },
+  {
+    "name": "rest -> window",
+    "seconds": 1.483,
+    "metres": 0.985,
+    "peakSpeed": 1.25,
+    "peakOverMean": 1.88,
+    "peakAccel": 2.6,
+    "worstStep": 0.035,
+    "peakTurn": 7.5,
+    "peakTurnAccel": 16,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      34,
+      40
+    ]
+  },
+  {
+    "name": "computer -> shelf",
+    "seconds": 0.6,
+    "metres": 0.384,
+    "peakSpeed": 1.198,
+    "peakOverMean": 1.87,
+    "peakAccel": 6.13,
+    "worstStep": 0.085,
+    "peakTurn": 29,
+    "peakTurnAccel": 148,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      30,
+      40
+    ]
+  },
+  {
+    "name": "shelf -> open book",
+    "seconds": 1.167,
+    "metres": 0.772,
+    "peakSpeed": 1.25,
+    "peakOverMean": 1.89,
+    "peakAccel": 3.32,
+    "worstStep": 0.044,
+    "peakTurn": 46.4,
+    "peakTurnAccel": 123,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      31,
+      40
+    ]
+  },
+  {
+    "name": "work -> tv",
+    "seconds": 1.217,
+    "metres": 0.197,
+    "peakSpeed": 0.306,
+    "peakOverMean": 1.89,
+    "peakAccel": 0.78,
+    "worstStep": 0.042,
+    "peakTurn": 135,
+    "peakTurnAccel": 344,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      28,
+      32
+    ]
+  },
+  {
+    "name": "rest -> shelf, interrupted for computer at 0.3 s",
+    "seconds": 0.9,
+    "metres": 0.436,
+    "peakSpeed": 1.138,
+    "peakOverMean": 2.35,
+    "peakAccel": 12.02,
+    "worstStep": 0.176,
+    "peakTurn": 21.3,
+    "peakTurnAccel": 219,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      30,
+      40
+    ]
+  },
+  {
+    "name": "rest -> computer, interrupted back to rest at 0.4 s",
+    "seconds": 1,
+    "metres": 0.489,
+    "peakSpeed": 0.869,
+    "peakOverMean": 1.78,
+    "peakAccel": 8.55,
+    "worstStep": 0.164,
+    "peakTurn": 19.6,
+    "peakTurnAccel": 214,
+    "residualSpeedAfterSettle": 0,
+    "fovRange": [
+      31,
+      40
+    ]
+  }
+]

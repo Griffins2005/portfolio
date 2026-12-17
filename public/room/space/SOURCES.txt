@@ -1,0 +1,5 @@
+mercury.webp, venus.webp, sun.webp
+  "Solar Textures" by Solar System Scope, https://www.solarsystemscope.com/textures/
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Based on NASA elevation and imagery data.
+  2k_mercury.jpg, 2k_venus_atmosphere.jpg and 2k_sun.jpg, resized to 1024 x 512 and re-encoded as WebP.
+  Used on the three bodies the arrival film passes. Credited on the site in the terminal's readme.md.

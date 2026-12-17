@@ -1,0 +1,42 @@
+{
+  "filmSeconds": 16.13,
+  "frames": 943,
+  "frameMs": {
+    "median": 16.7,
+    "p95": 16.8,
+    "p99": 33.3,
+    "worst": 66.7
+  },
+  "over25ms": 17,
+  "over50ms": 3,
+  "longTasksDuringFilm": [
+    {
+      "at": 3401,
+      "ms": 52
+    },
+    {
+      "at": 3576,
+      "ms": 62
+    },
+    {
+      "at": 19741,
+      "ms": 95
+    },
+    {
+      "at": 19907,
+      "ms": 60
+    }
+  ],
+  "jsHeapMB": 34,
+  "health": {
+    "canvases": 127,
+    "lost2d": 0,
+    "lostWebgl": 0,
+    "paintedTextures": 119,
+    "lostTextures": 0,
+    "blankTextures": [],
+    "luma": 92.1
+  },
+  "pageErrors": [],
+  "videoBytes": 7823853
+}

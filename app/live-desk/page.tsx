@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { now } from "@/lib/content";
 import type { LiveDeskItem } from "@/lib/github";
 
 const POLL_MS = 45_000;
@@ -171,9 +172,9 @@ export default function LiveDeskPage() {
         <aside className="border border-[var(--color-rule)] p-5 h-fit">
           <p className="kicker mb-3">Now</p>
           <ul className="space-y-2 text-sm">
-            <li>Building: agent evaluation and observability</li>
-            <li>Learning: ML systems and AI infrastructure</li>
-            <li>Current focus: ORCA, Noteleaf</li>
+            {now.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
           </ul>
           <p className="kicker mt-6 mb-2">Latest</p>
           <ol className="space-y-2 text-sm text-[var(--color-ink-muted)]">

@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Oswald, Playfair_Display, Source_Serif_4, Libre_Franklin } from "next/font/google";
+import { Caveat, Oswald, Playfair_Display, Source_Serif_4, Libre_Franklin } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import Navigation from "./components/Navigation";
-import Footer from "./components/Footer";
+import SiteChrome from "./components/SiteChrome";
 import PersonJsonLd from "./components/PersonJsonLd";
 import {
   defaultDescription,
@@ -36,6 +35,12 @@ const sourceSerif = Source_Serif_4({
 const franklin = Libre_Franklin({
   subsets: ["latin"],
   variable: "--font-franklin",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -114,15 +119,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${oswald.variable} ${sourceSerif.variable} ${franklin.variable}`}
+      className={`${playfair.variable} ${oswald.variable} ${sourceSerif.variable} ${franklin.variable} ${caveat.variable}`}
+      // Browser extensions (e.g. Zapply) inject attributes like data-zapply-theme before hydrate.
+      suppressHydrationWarning
     >
       <body className="min-h-screen text-[var(--color-ink)]">
         <PersonJsonLd />
-        <Navigation />
-        <main>{children}</main>
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
         <SpeedInsights />
-        <Analytics />
       </body>
     </html>
   );

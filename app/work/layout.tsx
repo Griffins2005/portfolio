@@ -5,7 +5,7 @@ import { work } from "@/lib/content";
 
 export const metadata = createPageMetadata({
   title: "Work — ORCA, Noteleaf, Nestopia",
-  description: `Selected software by ${siteName}: ORCA agent safety, Noteleaf, Nestopia, Cloudflare AI API Copilot, news summarization, and bank marketing ML.`,
+  description: `Selected software by ${siteName}: ORCA agent safety, Noteleaf, Nestopia, Eidolon Society Lab, StreamSwap, MandateGraph, Counterpoint, GO / NO-GO, and an archive of earlier work.`,
   path: "/work",
   keywords: ["ORCA AI", "Noteleaf", "Nestopia", "Cloudflare Workers AI", "LangGraph portfolio"],
 });

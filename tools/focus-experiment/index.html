@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FocusDirector experiment</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1a1c1e;
+        color: #f2efe8;
+        font: 14px/1.4 ui-sans-serif, system-ui, sans-serif;
+      }
+      #c {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #ui {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-width: 90vw;
+      }
+      button {
+        background: #2a2e32;
+        color: inherit;
+        border: 1px solid #4a5056;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid #c4a574;
+      }
+      #hud {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        opacity: 0.85;
+        white-space: pre;
+        font: 12px/1.35 ui-monospace, monospace;
+      }
+      #content {
+        position: fixed;
+        right: 16px;
+        top: 48px;
+        width: min(280px, 40vw);
+        padding: 12px 14px;
+        background: rgba(20, 22, 24, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: opacity 0.2s linear;
+      }
+      #content.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="hud"></div>
+    <div id="content" class="hidden">Focus content (shows only when framing is readable)</div>
+    <div id="ui">
+      <button data-pose="overview">Overview</button>
+      <button data-pose="crt">CRT</button>
+      <button data-pose="desk">Desk</button>
+      <button data-pose="library">Library</button>
+      <button data-pose="reading">Reading</button>
+      <button data-pose="globe">Globe</button>
+      <button data-pose="tv">TV</button>
+      <button id="interrupt">Interrupt→TV</button>
+      <button id="esc">Esc overview</button>
+    </div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.187.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { FocusDirector, DEMO_POSES } from "./focus-director.js";
+
+      const canvas = document.getElementById("c");
+      const hud = document.getElementById("hud");
+      const content = document.getElementById("content");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const director = new FocusDirector(DEMO_POSES.overview, { reducedMotion: reduced, duration: 0.9 });
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#6d7678");
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.08, 50);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const key = new THREE.DirectionalLight(0xffe0c0, 1.1);
+      key.position.set(-1.2, 2.2, 1.4);
+      scene.add(key);
+
+      // Minimal stand-ins (not production meshes)
+      const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(1.16, 0.04, 0.52),
+        new THREE.MeshStandardMaterial({ color: "#6a4630", roughness: 0.7 }),
+      );
+      desk.position.set(-0.16, 0.74, -0.6);
+      scene.add(desk);
+      const crt = new THREE.Mesh(
+        new THREE.BoxGeometry(0.4, 0.34, 0.38),
+        new THREE.MeshStandardMaterial({ color: "#cfc6b8", roughness: 0.5 }),
+      );
+      crt.position.set(0.22, 0.87, -0.74);
+      scene.add(crt);
+      const shelf = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.9, 0.28),
+        new THREE.MeshStandardMaterial({ color: "#4a3224", roughness: 0.75 }),
+      );
+      shelf.position.set(0.7, 1.0, -1.0);
+      scene.add(shelf);
+      const tv = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.4, 0.12),
+        new THREE.MeshStandardMaterial({ color: "#222", roughness: 0.55, emissive: "#113311", emissiveIntensity: 0.2 }),
+      );
+      tv.position.set(0.68, 0.72, -0.2);
+      scene.add(tv);
+
+      function resize() {
+        const w = innerWidth;
+        const h = innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      addEventListener("resize", resize);
+      resize();
+
+      document.querySelectorAll("[data-pose]").forEach((btn) => {
+        btn.addEventListener("click", () => director.go(DEMO_POSES[btn.dataset.pose]));
+      });
+      document.getElementById("esc").onclick = () => director.escapeToOverview();
+      document.getElementById("interrupt").onclick = () => {
+        director.go(DEMO_POSES.crt);
+        setTimeout(() => director.go(DEMO_POSES.tv), 350);
+      };
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") director.escapeToOverview();
+      });
+
+      let last = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const p = director.tick(dt);
+        camera.position.fromArray(p.position);
+        camera.fov = p.fov;
+        camera.updateProjectionMatrix();
+        camera.lookAt(p.look[0], p.look[1], p.look[2]);
+        content.classList.toggle("hidden", !director.contentVisible);
+        content.textContent = `Target: ${p.name}\nsettled=${director.settled} content=${director.contentVisible}`;
+        hud.textContent = `FocusDirector experiment (isolated)\npos ${p.position.map((n) => n.toFixed(3)).join(", ")}\nfov ${p.fov.toFixed(1)}  reducedMotion=${reduced}`;
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

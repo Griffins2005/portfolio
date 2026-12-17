@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { work } from "@/lib/content";
 
@@ -43,6 +44,7 @@ export default function WorkPage() {
           <article key={item.slug} className="border border-[var(--color-rule)] p-6 bg-[var(--color-paper-deep)]/30">
             <p className="kicker">
               {item.kicker} · {item.year}
+              {item.archived && " · Archive"}
             </p>
             <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl">{item.title}</h2>
             <p className="mt-3 leading-relaxed text-[var(--color-ink-muted)]">{item.blurb}</p>
@@ -56,6 +58,7 @@ export default function WorkPage() {
               {item.stack.join(" · ")}
             </p>
             <div className="mt-5 flex flex-wrap gap-4 text-[11px] uppercase tracking-[0.14em] font-[family-name:var(--font-sans)]">
+              <Link href={`/work/${item.slug}`}>{item.pages.length > 0 ? "Case study →" : "Details →"}</Link>
               {item.href && (
                 <a href={item.href} target="_blank" rel="noopener noreferrer">
                   Live site →

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cloud → window scrub experiment</title>
+    <style>
+      body {
+        margin: 24px;
+        font: 14px/1.45 ui-sans-serif, system-ui;
+        background: #111;
+        color: #eee;
+      }
+      input[type="range"] {
+        width: min(640px, 90vw);
+      }
+      pre {
+        background: #1c1c1c;
+        padding: 12px;
+        overflow: auto;
+      }
+      .ok {
+        color: #8dcf8d;
+      }
+      .bad {
+        color: #f0a0a0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cloud → window continuity (isolated scrub)</h1>
+    <p>
+      Loads <code>../approach-experiment/out/approach-camera.json</code>. Production
+      <code>ray-flight.ts</code> is untouched.
+    </p>
+    <label>u <input id="u" type="range" min="0" max="1" step="0.001" value="1" /></label>
+    <pre id="out">loading…</pre>
+    <script type="module">
+      const out = document.getElementById("out");
+      const slider = document.getElementById("u");
+      const rest = { position: [0.04, 1.02, 0.28], fov: 40 };
+      const data = await fetch("../approach-experiment/out/approach-camera.json").then((r) => r.json());
+      const match = await fetch("../approach-experiment/out/final-frame-match.json").then((r) => r.json());
+      const samples = data.samples;
+
+      function sampleAt(u) {
+        if (u <= 0) return samples[0];
+        if (u >= 1) return samples[samples.length - 1];
+        const i = u * (samples.length - 1);
+        const i0 = Math.floor(i);
+        const i1 = Math.min(samples.length - 1, i0 + 1);
+        const t = i - i0;
+        const a = samples[i0];
+        const b = samples[i1];
+        const lerp = (x, y) => x + (y - x) * t;
+        return {
+          u,
+          position: a.position.map((v, k) => lerp(v, b.position[k])),
+          fov: lerp(a.fov, b.fov),
+          frameA: a.frame,
+          frameB: b.frame,
+        };
+      }
+
+      function dist(a, b) {
+        return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      }
+
+      function render() {
+        const s = sampleAt(Number(slider.value));
+        const err = dist(s.position, rest.position);
+        const fovErr = Math.abs(s.fov - rest.fov);
+        const atEnd = Number(slider.value) >= 0.999;
+        out.innerHTML = JSON.stringify(
+          {
+            scrub: s,
+            rest,
+            errMeters: err,
+            fovErrDeg: fovErr,
+            matchFile: match,
+            endAligned: atEnd && err < 1e-6 && fovErr < 1e-6,
+            note: "Look-at not in JSON yet — extend exporter before claiming orientation parity.",
+          },
+          null,
+          2,
+        );
+      }
+      slider.oninput = render;
+      render();
+    </script>
+  </body>
+</html>

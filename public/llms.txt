@@ -1,20 +1,43 @@
 # Griffins K. Lelgut
 
-Cornell Bowers CIS Information Science student (class of 2028). Applied AI Engineer at Cornell. Software engineering internships at Larsen & Toubro Semiconductor Technologies (LTSCT) and CRAIIVE. Path from Mang'u High School, Kenya to Ithaca, New York.
+Cornell University, Information Science (Data Science concentration), class of 2028. Based in Ithaca, NY. Mang'u High School, Kenya, then Ithaca. The work is software that can be checked: agents with a gate, products with a data model, research with a field behind it.
 
 ## Site
-- Home: https://griffinslelgut.vercel.app/
+- Home (a 3D study; every object opens part of the portfolio): https://griffinslelgut.vercel.app/
+- Text edition, no 3D: https://griffinslelgut.vercel.app/about
 - Work: https://griffinslelgut.vercel.app/work
+- Research: https://griffinslelgut.vercel.app/research
 - Experience: https://griffinslelgut.vercel.app/experience
+- Journey: https://griffinslelgut.vercel.app/journey
+- Toolkit: https://griffinslelgut.vercel.app/toolkit
 - Field notes: https://griffinslelgut.vercel.app/field-notes
-- About: https://griffinslelgut.vercel.app/about
+- Live desk: https://griffinslelgut.vercel.app/live-desk
 - Résumé: https://griffinslelgut.vercel.app/resume.pdf
 
-## Selected work
-- ORCA — AI-agent safety (policy gate + judge)
-- Noteleaf — ambient meeting notes
-- Nestopia — rental marketplace
-- CarbonWatch Kenya — https://carbonwatchkenya.com/
+## Work
+- ORCA: Deterministic policy gate and independent judge agent for AI-agent safety. Screens every action before execution. https://griffinslelgut.vercel.app/work/orca
+- Noteleaf: Privacy-minded ambient meeting notetaker. Live transcription, sub-second classification, NVIDIA Nemotron recaps. https://griffinslelgut.vercel.app/work/noteleaf
+- Nestopia: Rental marketplace with preference-weighted compatibility scores, listings, auth, and landlord–renter workflows. https://griffinslelgut.vercel.app/work/nestopia
+- Eidolon Society Lab (Town Simulator): A small society of agents that work, trade, vote and impeach while food and standing stay scarce. The engine, not the agent, decides what actually happened. https://griffinslelgut.vercel.app/work/town-simulator
+- StreamSwap: Client-side playlist transfer between streaming services. It matches on the recording's ISRC first and a weighted fuzzy match second, and keeps ambiguous tracks visible. https://griffinslelgut.vercel.app/work/streamswap
+- MandateGraph: Verifiable authority, budget conservation and execution provenance for recursive delegation on Concordium: a root mandate is funded, parts of it are delegated onward, and the contract accounts for every unit. https://griffinslelgut.vercel.app/work/mandategraph
+- Counterpoint: An evidence desk for reading a claim against retrieved sources: it searches for supporting and challenging material, labels each excerpt, and writes a synthesis only from the sources the reader keeps. https://griffinslelgut.vercel.app/work/counterpoint
+- GO / NO-GO: A two-player cooperative game about how much authority to give an emergency AI. One player sees demand and dispatch, the other sees permissions and alerts; neither can authorize a complete plan alone. https://griffinslelgut.vercel.app/work/go-no-go
+- CF AI API Copilot (archive): Cloudflare-native assistant that ingests OpenAPI specs, persists digests in Durable Objects, and answers multi-turn API questions. https://griffinslelgut.vercel.app/work/cf-ai-api-copilot
+- AI News Summarizer (archive): Transformer summaries of long-form articles with fake-news classification in a Django interface. https://griffinslelgut.vercel.app/work/news-summarizer
+- Bank Marketing Analytics (archive): Exploratory analysis and a baseline logistic-regression model on 11,162 bank customers, predicting who subscribes to a term deposit. https://griffinslelgut.vercel.app/work/bank-marketing
+
+## Research
+- Evaluating AI Debate as Oversight by a Weaker Judge: Course project on scalable oversight: does debate help a weaker judge? On 40 reading-comprehension questions it did not — a single consultant free to choose its answer did better. https://griffinslelgut.vercel.app/research/ai-debate
+- SMART Cornell and CarbonWatch Kenya: Fieldwork in Kenya with Cornell SMART, and CarbonWatch Kenya: the public dashboard, SMS and USSD access, and survey the team built from it. https://griffinslelgut.vercel.app/research/smart-carbonwatch
+
+## Experience
+- Applied AI Engineer, AI Innovation Lab, Cornell Bowers CIS (August 2026 – Present): https://griffinslelgut.vercel.app/experience#ai-innovation-lab
+- Software Engineering Intern, Larsen & Toubro Semiconductor Technologies (June 2026 – August 2026): https://griffinslelgut.vercel.app/experience#ltsct
+- Software Engineering Intern, Full-Stack, CRAIIVE (September 2025 – May 2026): https://griffinslelgut.vercel.app/experience#craiive
+- Teaching Assistant, Cornell Bowers CIS — Intro to Web Development (August 2025 – December 2025): https://griffinslelgut.vercel.app/experience#info1300-ta
+- Research Assistant & Webmaster, SMART Cornell — under Dr. Fridah Mubichi-Kut (2025): https://griffinslelgut.vercel.app/experience#smart
+- Project Coordinator, Accessible Media Resource Center, Cornell SDS (May 2025 – Present): https://griffinslelgut.vercel.app/experience#amrc
 
 ## Contact
 - Email: gkl39@cornell.edu

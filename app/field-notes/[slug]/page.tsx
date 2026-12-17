@@ -75,6 +75,20 @@ export default async function FieldNotePage({ params }: Props) {
         </p>
       )}
       <SourceEmbed source={note.source} />
+      {note.related.length > 0 && (
+        <aside className="mt-10 border-t border-[var(--color-rule)] pt-5">
+          <p className="kicker mb-2">See also</p>
+          <ul className="space-y-1 text-sm">
+            {note.related.map((item) => (
+              <li key={item.id}>
+                <Link href={item.href} className="underline underline-offset-2">
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </article>
   );
 }

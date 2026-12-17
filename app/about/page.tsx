@@ -1,8 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/lib/json-ld";
-import { siteName } from "@/lib/site";
-import { memberships } from "@/lib/content";
+import { education, siteName } from "@/lib/site";
+import { directory, memberships, places } from "@/lib/content";
 
 export const metadata = createPageMetadata({
   title: "About",
@@ -46,8 +47,8 @@ export default function AboutPage() {
             people-centered, and useful in the world it lands in.
           </p>
           <p className="text-[var(--color-ink-muted)]">
-            I study Information Science with a Data Science concentration and a
-            minor in Interactive Technology and AI. Recently I interned in
+            I study {education.degree} with a {education.concentration} concentration and{" "}
+            {education.minorDeclared ? "a" : "an intended"} minor in {education.minor}. Recently I interned in
             semiconductor software at Larsen &amp; Toubro Semiconductor
             Technologies, and in full-stack product at CRAIIVE.
           </p>
@@ -56,6 +57,51 @@ export default function AboutPage() {
           </p>
         </div>
       </div>
+
+      <section className="mt-16" aria-labelledby="places">
+        <p className="kicker mb-4" id="places">
+          Places
+        </p>
+        <div className="grid md:grid-cols-3 gap-8">
+          {places.map((place) => (
+            <article key={place.id} id={place.id} className="border-t-2 border-[var(--color-rule)] pt-4 scroll-mt-6">
+              <h2 className="font-[family-name:var(--font-display)] text-3xl">{place.name}</h2>
+              {place.chapters.map((chapter) => (
+                <div key={chapter.title} className="mt-5">
+                  <h3 className="font-semibold">{chapter.title}</h3>
+                  {chapter.paragraphs.map((paragraph) => (
+                    <p key={paragraph} className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                      {paragraph}
+                    </p>
+                  ))}
+                  {chapter.related.map((item) => (
+                    <Link key={item.id} href={item.href} className="mt-2 block text-sm underline underline-offset-2">
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-16 scroll-mt-6" id="contact" aria-labelledby="contact-title">
+        <p className="kicker mb-4" id="contact-title">
+          Directory
+        </p>
+        <ul className="grid sm:grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-3 text-sm">
+          {directory
+            .filter((link) => link.href !== "/about")
+            .map((link) => (
+              <li key={link.href} className="border-t border-[var(--color-rule)] pt-2">
+                <a href={link.href} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,109 @@
+{
+  "bakeStatusVerified": {
+    "loaded": true,
+    "allShellMapsHaveLightMap": true,
+    "uv2Present": true,
+    "lightsWhenBakeOn": {
+      "hemi": 0.45,
+      "fill": 0.55,
+      "day": 0.55,
+      "lamp": 10,
+      "shelf": 2.2
+    },
+    "lightsWhenBakeOff": {
+      "hemi": 0.92,
+      "fill": 1.15,
+      "day": 0.95,
+      "lamp": 18,
+      "shelf": 3.2
+    },
+    "note": "Bake assets load. Side-by-side captures in audit/captures/. Visual delta between bake on/off is small because props are unbaked and albedo UVs on shell are lightmap-packed."
+  },
+  "flightStamps": [
+    {
+      "p": 0.05,
+      "cosmos": true,
+      "clouds": false,
+      "bg": "#070910",
+      "sun": 2.6,
+      "houseHidden": 88
+    },
+    {
+      "p": 0.55,
+      "cosmos": true,
+      "clouds": false,
+      "bg": "#070910",
+      "sun": 2.6,
+      "caption": "",
+      "note": "Earth visible"
+    },
+    {
+      "p": 0.72,
+      "cosmos": false,
+      "clouds": true,
+      "bg": "#070910",
+      "sun": 2.6,
+      "caption": "Through the cloud deck",
+      "note": "CONFIRMED: cosmos (Earth) culled while clouds begin \u2014 hard cut"
+    },
+    {
+      "p": 0.88,
+      "cosmos": false,
+      "clouds": true,
+      "bg": "#b1cde2",
+      "sun": 1.8,
+      "note": "background jump into day blue"
+    },
+    {
+      "p": 0.97,
+      "cosmos": false,
+      "clouds": true,
+      "bg": "#9aabb8",
+      "sun": 1.15,
+      "landscape": true,
+      "pos": [
+        -0.956,
+        1.35,
+        -8.68
+      ],
+      "rest": [
+        0.04,
+        1.02,
+        0.28
+      ],
+      "note": "still meters from rest; settle never completes"
+    }
+  ],
+  "approachExperiment": {
+    "restPosition": [
+      0.03999999910593033,
+      1.0199999809265137,
+      0.2800000011920929
+    ],
+    "restLook": [
+      0.07999999821186066,
+      0.9200000166893005,
+      -0.699999988079071
+    ],
+    "restFov": 40.0,
+    "finalPosition": [
+      0.03999999910593033,
+      1.0199999809265137,
+      0.2800000011920929
+    ],
+    "finalFov": 40.0,
+    "positionErrorMeters": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "positionErrorLength": 0.0,
+    "fovErrorDegrees": 0.0,
+    "passPosition": true,
+    "passFov": true
+  },
+  "journalStackNodeTest": {
+    "ok": true,
+    "command": "node tools/test-journal-stack.mjs"
+  }
+}

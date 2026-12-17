@@ -37,7 +37,7 @@ export default function JourneyPage() {
 
       <div className="space-y-16">
         {chapters.map((chapter) => (
-          <article key={chapter.id} className="grid lg:grid-cols-[1fr_1.4fr] gap-8 items-start">
+          <article key={chapter.id} id={chapter.key} className="grid lg:grid-cols-[1fr_1.4fr] gap-8 items-start scroll-mt-6">
             <div>
               <p className="kicker">
                 {chapter.n} / {chapters.length}
@@ -49,11 +49,22 @@ export default function JourneyPage() {
               <p className="mt-4 leading-relaxed text-[var(--color-ink-muted)]">
                 {chapter.imageDescription}
               </p>
+              {chapter.links.length > 0 && (
+                <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  {chapter.links
+                    .filter((link) => !link.href.startsWith("/journey"))
+                    .map((link) => (
+                      <a key={link.href} href={link.href} className="kicker" {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                        {link.label} →
+                      </a>
+                    ))}
+                </p>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {chapter.images.map((src) => (
+              {chapter.images.map((src, index) => (
                 <div key={src} className="relative aspect-[4/3] overflow-hidden border border-[var(--color-rule)]">
-                  <Image src={src} alt={chapter.title} fill className="object-cover" sizes="(max-width: 768px) 50vw, 360px" />
+                  <Image src={src} alt={`${chapter.title}, photograph ${index + 1} of ${chapter.images.length}`} fill className="object-cover" sizes="(max-width: 768px) 50vw, 360px" />
                 </div>
               ))}
             </div>

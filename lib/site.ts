@@ -1,3 +1,5 @@
+import { identity } from "./registry";
+
 /**
  * Canonical site URL for metadata, sitemap, and JSON-LD.
  * Set NEXT_PUBLIC_SITE_URL in Vercel (e.g. https://yourdomain.com).
@@ -12,27 +14,21 @@ export function getSiteUrl(): string {
   return "http://localhost:3000";
 }
 
-export const siteName = "Griffins K. Lelgut";
-export const siteShortName = "Griffins K. Lelgut";
-export const legalName = "Griffins Kiptanui Lelgut Too";
-export const gradYear = "2028";
-export const location = "Ithaca, NY";
-export const email = "gkl39@cornell.edu";
+// Identity and education are written once, in the content registry.
+export const siteName = identity.name;
+export const siteShortName = identity.name;
+export const legalName = identity.legalName;
+export const gradYear = identity.gradYear;
+export const location = identity.location;
+export const email = identity.email;
 export const twitterHandle = "@K_Griffins8";
 
 export const education = {
-  degree: "Information Science",
-  concentration: "Data Science",
-  minor: "Interactive Technology and AI",
-  university: "Cornell University",
+  ...identity.education,
   classYear: `'${gradYear.slice(-2)}`,
 } as const;
 
-export const socialUrls = {
-  github: "https://github.com/Griffins2005",
-  linkedin: "https://www.linkedin.com/in/griffins-kiptanui-374a1a277",
-  twitter: "https://x.com/K_Griffins8",
-} as const;
+export const socialUrls = identity.social;
 
 export const defaultTitle = `${siteName} | Cornell Software & Applied AI Engineer`;
 

@@ -1,0 +1,498 @@
+[
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00000.jpg",
+    "f": 0,
+    "u": 0.00057,
+    "t": 0,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00029.jpg",
+    "f": 29,
+    "u": 0.01756,
+    "t": 0.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00059.jpg",
+    "f": 59,
+    "u": 0.03869,
+    "t": 0.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00089.jpg",
+    "f": 89,
+    "u": 0.06713,
+    "t": 1.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00119.jpg",
+    "f": 119,
+    "u": 0.10118,
+    "t": 1.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00149.jpg",
+    "f": 149,
+    "u": 0.13673,
+    "t": 2.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00179.jpg",
+    "f": 179,
+    "u": 0.17259,
+    "t": 2.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00209.jpg",
+    "f": 209,
+    "u": 0.20852,
+    "t": 3.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00239.jpg",
+    "f": 239,
+    "u": 0.24445,
+    "t": 3.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00269.jpg",
+    "f": 269,
+    "u": 0.28039,
+    "t": 4.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00299.jpg",
+    "f": 299,
+    "u": 0.31632,
+    "t": 4.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00329.jpg",
+    "f": 329,
+    "u": 0.34675,
+    "t": 5.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00359.jpg",
+    "f": 359,
+    "u": 0.37088,
+    "t": 5.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00389.jpg",
+    "f": 389,
+    "u": 0.39371,
+    "t": 6.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00419.jpg",
+    "f": 419,
+    "u": 0.41628,
+    "t": 6.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00449.jpg",
+    "f": 449,
+    "u": 0.43879,
+    "t": 7.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00479.jpg",
+    "f": 479,
+    "u": 0.46129,
+    "t": 7.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00509.jpg",
+    "f": 509,
+    "u": 0.48357,
+    "t": 8.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00539.jpg",
+    "f": 539,
+    "u": 0.50018,
+    "t": 8.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00569.jpg",
+    "f": 569,
+    "u": 0.51401,
+    "t": 9.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00599.jpg",
+    "f": 599,
+    "u": 0.52727,
+    "t": 9.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00629.jpg",
+    "f": 629,
+    "u": 0.54043,
+    "t": 10.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00656.jpg",
+    "f": 656,
+    "u": 0.55225,
+    "t": 10.93,
+    "caption": "Earth",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00659.jpg",
+    "f": 659,
+    "u": 0.55356,
+    "t": 10.98,
+    "caption": "Earth",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00689.jpg",
+    "f": 689,
+    "u": 0.56668,
+    "t": 11.48,
+    "caption": "Earth",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00719.jpg",
+    "f": 719,
+    "u": 0.57981,
+    "t": 11.98,
+    "caption": "Earth",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00749.jpg",
+    "f": 749,
+    "u": 0.59293,
+    "t": 12.48,
+    "caption": "Earth",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00754.jpg",
+    "f": 754,
+    "u": 0.59512,
+    "t": 12.57,
+    "caption": "Africa",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00779.jpg",
+    "f": 779,
+    "u": 0.60583,
+    "t": 12.98,
+    "caption": "Africa",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00809.jpg",
+    "f": 809,
+    "u": 0.61301,
+    "t": 13.48,
+    "caption": "Africa",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00819.jpg",
+    "f": 819,
+    "u": 0.6146,
+    "t": 13.65,
+    "caption": "Kenya",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00839.jpg",
+    "f": 839,
+    "u": 0.61738,
+    "t": 13.98,
+    "caption": "Kenya",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00869.jpg",
+    "f": 869,
+    "u": 0.62119,
+    "t": 14.48,
+    "caption": "Kenya",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00899.jpg",
+    "f": 899,
+    "u": 0.62488,
+    "t": 14.98,
+    "caption": "Kenya",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00920.jpg",
+    "f": 920,
+    "u": 0.62744,
+    "t": 15.33,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00929.jpg",
+    "f": 929,
+    "u": 0.62854,
+    "t": 15.48,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00959.jpg",
+    "f": 959,
+    "u": 0.63221,
+    "t": 15.98,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f00989.jpg",
+    "f": 989,
+    "u": 0.63587,
+    "t": 16.48,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01019.jpg",
+    "f": 1019,
+    "u": 0.63953,
+    "t": 16.98,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01049.jpg",
+    "f": 1049,
+    "u": 0.64319,
+    "t": 17.48,
+    "caption": "Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01067.jpg",
+    "f": 1067,
+    "u": 0.64695,
+    "t": 17.78,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01079.jpg",
+    "f": 1079,
+    "u": 0.65737,
+    "t": 17.98,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01109.jpg",
+    "f": 1109,
+    "u": 0.69917,
+    "t": 18.48,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01139.jpg",
+    "f": 1139,
+    "u": 0.74792,
+    "t": 18.98,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01169.jpg",
+    "f": 1169,
+    "u": 0.79808,
+    "t": 19.48,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01199.jpg",
+    "f": 1199,
+    "u": 0.84852,
+    "t": 19.98,
+    "caption": "Through the cloud deck",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01218.jpg",
+    "f": 1218,
+    "u": 0.8805,
+    "t": 20.3,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01229.jpg",
+    "f": 1229,
+    "u": 0.89746,
+    "t": 20.48,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01259.jpg",
+    "f": 1259,
+    "u": 0.92424,
+    "t": 20.98,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01289.jpg",
+    "f": 1289,
+    "u": 0.94151,
+    "t": 21.48,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01319.jpg",
+    "f": 1319,
+    "u": 0.95686,
+    "t": 21.98,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01349.jpg",
+    "f": 1349,
+    "u": 0.96953,
+    "t": 22.48,
+    "caption": "Rift highlands",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01355.jpg",
+    "f": 1355,
+    "u": 0.97168,
+    "t": 22.58,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01379.jpg",
+    "f": 1379,
+    "u": 0.97923,
+    "t": 22.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01409.jpg",
+    "f": 1409,
+    "u": 0.98649,
+    "t": 23.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01439.jpg",
+    "f": 1439,
+    "u": 0.99165,
+    "t": 23.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01469.jpg",
+    "f": 1469,
+    "u": 0.99508,
+    "t": 24.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01499.jpg",
+    "f": 1499,
+    "u": 0.99712,
+    "t": 24.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01529.jpg",
+    "f": 1529,
+    "u": 0.99813,
+    "t": 25.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01559.jpg",
+    "f": 1559,
+    "u": 0.99876,
+    "t": 25.98,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01589.jpg",
+    "f": 1589,
+    "u": 0.9994,
+    "t": 26.48,
+    "caption": "",
+    "done": false
+  },
+  {
+    "file": "/Users/griffinskiptanuilelguttoo/portfolio/audit/work/film-6/frames/f01602.jpg",
+    "f": 1602,
+    "u": 0.99968,
+    "t": 26.7,
+    "caption": "",
+    "done": true
+  }
+]

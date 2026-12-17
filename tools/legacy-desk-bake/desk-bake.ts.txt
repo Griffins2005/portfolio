@@ -1,0 +1,180 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+/** Apply a baked lightmap (Felix-style) onto an existing Standard/Physical material. */
+export function applyLightMap(
+  material: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial,
+  map: THREE.Texture,
+  intensity = 1.05,
+) {
+  material.lightMap = map;
+  material.lightMapIntensity = intensity;
+  material.needsUpdate = true;
+}
+
+export function ensureUv2(geometry: THREE.BufferGeometry) {
+  const uv = geometry.getAttribute("uv");
+  if (!uv) return;
+  if (!geometry.getAttribute("uv2")) {
+    geometry.setAttribute("uv2", uv.clone());
+  }
+}
+
+const SHELL_MAPS = [
+  "floor",
+  "ceiling",
+  "desk",
+  "desk_body",
+  "wall_pier_l",
+  "wall_pier_r",
+  "wall_sill",
+  "wall_lintel",
+  "crt",
+  "keyboard",
+  "mug",
+  "journals",
+] as const;
+
+type ShellMapName = (typeof SHELL_MAPS)[number];
+
+const PROP_NAMES = new Set(["crt", "keyboard", "mug", "journals"]);
+
+async function loadMap(loader: THREE.TextureLoader, name: string) {
+  try {
+    const tex = await loader.loadAsync(`/room/bake/${name}_lm.png`);
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.flipY = false;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.repeat.set(1, 1);
+    tex.offset.set(0, 0);
+    tex.needsUpdate = true;
+    return tex;
+  } catch {
+    return null;
+  }
+}
+
+export type BakeShellHandle = {
+  root: THREE.Group;
+  textures: THREE.Texture[];
+  /** Which hero props were present in the GLB (crt/keyboard/mug/journals). */
+  props: Set<string>;
+  dispose: () => void;
+};
+
+function intensityFor(name: string) {
+  if (name === "desk") return 2.8;
+  if (name === "desk_body") return 2.2;
+  if (name === "floor") return 2.1;
+  if (name === "ceiling") return 1.6;
+  if (name === "crt") return 1.45;
+  if (name === "keyboard") return 1.5;
+  if (name === "mug") return 1.55;
+  if (name === "journals") return 1.4;
+  return 1.9;
+}
+
+function colorFor(name: string, albedo: loadBakedShellAlbedo): THREE.Color {
+  if (name.startsWith("wall")) return albedo.wall.color.clone();
+  if (name === "floor") return albedo.floor.color.clone();
+  if (name === "desk") return albedo.desk.color.clone();
+  if (name === "desk_body") return albedo.darkWood.color.clone();
+  if (name === "ceiling") return albedo.ceiling.color.clone();
+  if (name === "crt") return new THREE.Color("#cfc6b8");
+  if (name === "keyboard") return new THREE.Color("#7a7264");
+  if (name === "mug") return new THREE.Color("#f2ebe0");
+  if (name === "journals") return new THREE.Color("#5a3a28");
+  return albedo.wall.color.clone();
+}
+
+function roughnessFor(name: string, albedo: loadBakedShellAlbedo) {
+  if (name === "crt") return 0.5;
+  if (name === "keyboard") return 0.62;
+  if (name === "mug") return 0.42;
+  if (name === "journals") return 0.68;
+  if (name === "desk") return albedo.desk.roughness;
+  if (name === "desk_body") return albedo.darkWood.roughness;
+  if (name === "floor") return albedo.floor.roughness;
+  if (name === "ceiling") return albedo.ceiling.roughness;
+  return albedo.wall.roughness;
+}
+
+type loadBakedShellAlbedo = {
+  floor: THREE.MeshStandardMaterial;
+  wall: THREE.MeshStandardMaterial;
+  desk: THREE.MeshStandardMaterial;
+  ceiling: THREE.MeshStandardMaterial;
+  darkWood: THREE.MeshStandardMaterial;
+};
+
+/**
+ * Load Cycles-baked shell + hero props (tools/bake-desk.py → public/room/bake).
+ * Flat albedo + lightMap — GLB UVs are lightmap-packed.
+ */
+export async function loadBakedShell(albedo: loadBakedShellAlbedo): Promise<BakeShellHandle | null> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+  let gltf;
+  try {
+    gltf = await gltfLoader.loadAsync("/room/bake/desk-shell.glb");
+  } catch {
+    return null;
+  }
+
+  const textures: THREE.Texture[] = [];
+  const maps: Partial<Record<ShellMapName, THREE.Texture>> = {};
+  await Promise.all(
+    SHELL_MAPS.map(async (name) => {
+      const tex = await loadMap(texLoader, name);
+      if (tex) {
+        maps[name] = tex;
+        textures.push(tex);
+      }
+    }),
+  );
+
+  const props = new Set<string>();
+  const root = new THREE.Group();
+  root.name = "cycles-bake-shell";
+  root.userData.bakedShell = true;
+  gltf.scene.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const name = (mesh.name || mesh.geometry?.name || "").toLowerCase();
+    ensureUv2(mesh.geometry);
+    const mat = new THREE.MeshStandardMaterial({
+      color: colorFor(name, albedo),
+      roughness: roughnessFor(name, albedo),
+      metalness: name === "crt" || name === "mug" ? 0.04 : 0.02,
+      envMapIntensity: 0.04,
+    });
+    const lm = maps[name as ShellMapName] ?? null;
+    if (lm) applyLightMap(mat, lm, intensityFor(name));
+    mesh.material = mat;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.bakedShell = true;
+    if (PROP_NAMES.has(name)) {
+      props.add(name);
+      mesh.userData.bakedProp = name;
+    }
+  });
+  root.add(gltf.scene);
+
+  return {
+    root,
+    textures,
+    props,
+    dispose: () => {
+      textures.forEach((t) => t.dispose());
+      root.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh) {
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          mats.forEach((m) => m.dispose());
+        }
+      });
+    },
+  };
+}

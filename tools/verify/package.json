@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-verify",
+  "private": true,
+  "type": "module",
+  "description": "Scripted captures and measurements of the room and the arrival film. Not part of the site build.",
+  "dependencies": {
+    "playwright-core": "^1.50.0",
+    "pngjs": "^7.0.0",
+    "pixelmatch": "^6.0.0"
+  }
+}

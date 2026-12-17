@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/lib/json-ld";
 import { siteName } from "@/lib/site";
@@ -38,40 +39,50 @@ export default function ToolkitPage() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b border-[var(--color-rule)]/30">
-                <td className="p-4 font-semibold">Languages</td>
-                <td className="p-4 text-[var(--color-ink-muted)]">{toolkit.languages.join(", ")}</td>
-                <td className="p-4 hidden md:table-cell text-[var(--color-ink-muted)]">Python → ORCA · TypeScript → Noteleaf</td>
-              </tr>
-              <tr className="border-b border-[var(--color-rule)]/30">
-                <td className="p-4 font-semibold">AI &amp; Data</td>
-                <td className="p-4 text-[var(--color-ink-muted)]">{toolkit.libraries.join(", ")}</td>
-                <td className="p-4 hidden md:table-cell text-[var(--color-ink-muted)]">LangGraph → ORCA · HuggingFace → News Summarizer</td>
-              </tr>
-              <tr className="border-b border-[var(--color-rule)]/30">
-                <td className="p-4 font-semibold">Backend &amp; product</td>
-                <td className="p-4 text-[var(--color-ink-muted)]">{toolkit.frameworks.join(", ")}</td>
-                <td className="p-4 hidden md:table-cell text-[var(--color-ink-muted)]">FastAPI / Postgres → Nestopia · Flutter → CRAIIVE</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-semibold">Infrastructure</td>
-                <td className="p-4 text-[var(--color-ink-muted)]">{toolkit.tools.join(", ")}</td>
-                <td className="p-4 hidden md:table-cell text-[var(--color-ink-muted)]">Docker → Noteleaf · Workers → CF AI API Copilot</td>
-              </tr>
+              {toolkit.areas.map((area) => (
+                <tr key={area.area} className="border-b border-[var(--color-rule)]/30 last:border-b-0">
+                  <td className="p-4 font-semibold align-top">{area.area}</td>
+                  <td className="p-4 text-[var(--color-ink-muted)] align-top">{area.items.join(", ")}</td>
+                  <td className="p-4 hidden md:table-cell text-[var(--color-ink-muted)] align-top">
+                    {toolkit.proven.find((row) => row.area === area.area)?.used}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-6 grid sm:grid-cols-2 gap-3">
-          {[
-            ["Languages", toolkit.languages],
-            ["Frameworks", toolkit.frameworks],
-            ["Tools", toolkit.tools],
-            ["Libraries", toolkit.libraries],
-          ].map(([label, items]) => (
-            <p key={String(label)} className="text-sm">
-              <span className="font-semibold">{label}. </span>
-              <span className="text-[var(--color-ink-muted)]">{(items as string[]).join(", ")}</span>
-            </p>
+      </section>
+
+      <section className="mb-14">
+        <p className="kicker mb-4">Evidence</p>
+        <p className="mb-6 max-w-2xl text-sm text-[var(--color-ink-muted)]">
+          Each technology with the work that used it. One with nothing beside it is listed on the résumé and has no project on this site to show for it yet.
+        </p>
+        <div className="grid md:grid-cols-2 gap-8">
+          {toolkit.areas.map((area) => (
+            <div key={area.area}>
+              <h2 className="font-[family-name:var(--font-display)] text-2xl mb-3">{area.area}</h2>
+              <ul className="space-y-2">
+                {area.evidence.map((proof) => (
+                  <li key={proof.tech} className="border-b border-[var(--color-rule)]/25 pb-2 text-sm">
+                    <span className="font-semibold">{proof.tech}</span>
+                    {proof.records.length > 0 && " → "}
+                    {proof.records.map((record, index) => (
+                      <span key={record.id}>
+                        {index > 0 && ", "}
+                        {record.href ? (
+                          <Link href={record.href} className="underline underline-offset-2">
+                            {record.title}
+                          </Link>
+                        ) : (
+                          record.title
+                        )}
+                      </span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>

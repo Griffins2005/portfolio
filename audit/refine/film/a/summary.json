@@ -1,0 +1,306 @@
+{
+  "frames": 1147,
+  "seconds": 19.12,
+  "health": {
+    "canvases": 135,
+    "lost2d": 0,
+    "lostWebgl": 0,
+    "paintedTextures": 119,
+    "lostTextures": 0,
+    "blankTextures": [],
+    "luma": 89.8
+  },
+  "pageErrors": [],
+  "brightnessJumps": [
+    {
+      "f": 982,
+      "t": 16.37,
+      "u": 0.96882,
+      "dLuma": 7.11
+    },
+    {
+      "f": 981,
+      "t": 16.35,
+      "u": 0.96821,
+      "dLuma": 6.31
+    },
+    {
+      "f": 64,
+      "t": 1.07,
+      "u": 0.11043,
+      "dLuma": -3.93
+    },
+    {
+      "f": 62,
+      "t": 1.03,
+      "u": 0.10641,
+      "dLuma": -3.68
+    },
+    {
+      "f": 63,
+      "t": 1.05,
+      "u": 0.10842,
+      "dLuma": -3.68
+    },
+    {
+      "f": 61,
+      "t": 1.02,
+      "u": 0.10441,
+      "dLuma": -3.57
+    },
+    {
+      "f": 65,
+      "t": 1.08,
+      "u": 0.11244,
+      "dLuma": -3.52
+    },
+    {
+      "f": 978,
+      "t": 16.3,
+      "u": 0.96635,
+      "dLuma": -3.31
+    }
+  ],
+  "turnRateJumps": [
+    {
+      "f": 700,
+      "t": 11.67,
+      "u": 0.58,
+      "turnAccel": 83808.83
+    },
+    {
+      "f": 701,
+      "t": 11.68,
+      "u": 0.58097,
+      "turnAccel": -83765.231
+    },
+    {
+      "f": 91,
+      "t": 1.52,
+      "u": 0.16424,
+      "turnAccel": -672.12
+    },
+    {
+      "f": 93,
+      "t": 1.55,
+      "u": 0.168,
+      "turnAccel": -669.129
+    },
+    {
+      "f": 95,
+      "t": 1.58,
+      "u": 0.17168,
+      "turnAccel": -652.383
+    },
+    {
+      "f": 94,
+      "t": 1.57,
+      "u": 0.16985,
+      "turnAccel": -652.258
+    },
+    {
+      "f": 92,
+      "t": 1.53,
+      "u": 0.16613,
+      "turnAccel": -608.815
+    },
+    {
+      "f": 96,
+      "t": 1.6,
+      "u": 0.17348,
+      "turnAccel": -602.939
+    }
+  ],
+  "speedJumps": [
+    {
+      "f": 700,
+      "t": 11.67,
+      "u": 0.58,
+      "jerk": 0.999
+    },
+    {
+      "f": 701,
+      "t": 11.68,
+      "u": 0.58097,
+      "jerk": 0.998
+    },
+    {
+      "f": 1146,
+      "t": 19.1,
+      "u": 1,
+      "jerk": 0.903
+    },
+    {
+      "f": 2,
+      "t": 0.03,
+      "u": 0.00388,
+      "jerk": 0.442
+    },
+    {
+      "f": 1139,
+      "t": 18.98,
+      "u": 1,
+      "jerk": 0.423
+    },
+    {
+      "f": 1143,
+      "t": 19.05,
+      "u": 1,
+      "jerk": 0.293
+    },
+    {
+      "f": 1144,
+      "t": 19.07,
+      "u": 1,
+      "jerk": 0.293
+    },
+    {
+      "f": 1140,
+      "t": 19,
+      "u": 1,
+      "jerk": 0.293
+    }
+  ],
+  "fovRatePeaks": [
+    {
+      "f": 654,
+      "t": 10.9,
+      "u": 0.57117,
+      "dFov": 4.38
+    },
+    {
+      "f": 655,
+      "t": 10.92,
+      "u": 0.57133,
+      "dFov": 4.38
+    },
+    {
+      "f": 657,
+      "t": 10.95,
+      "u": 0.57166,
+      "dFov": 4.38
+    },
+    {
+      "f": 652,
+      "t": 10.87,
+      "u": 0.57084,
+      "dFov": 4.38
+    },
+    {
+      "f": 653,
+      "t": 10.88,
+      "u": 0.571,
+      "dFov": 4.32
+    },
+    {
+      "f": 656,
+      "t": 10.93,
+      "u": 0.5715,
+      "dFov": 4.32
+    },
+    {
+      "f": 659,
+      "t": 10.98,
+      "u": 0.572,
+      "dFov": 4.32
+    },
+    {
+      "f": 650,
+      "t": 10.83,
+      "u": 0.57052,
+      "dFov": 4.32
+    }
+  ],
+  "changes": [
+    {
+      "f": 315,
+      "t": 5.25,
+      "u": 0.49305,
+      "what": "caption \"\" -> \"Earth\""
+    },
+    {
+      "f": 352,
+      "t": 5.87,
+      "u": 0.52479,
+      "what": "caption \"Earth\" -> \"Africa\""
+    },
+    {
+      "f": 402,
+      "t": 6.7,
+      "u": 0.54026,
+      "what": "caption \"Africa\" -> \"Kenya\""
+    },
+    {
+      "f": 485,
+      "t": 8.08,
+      "u": 0.55076,
+      "what": "caption \"Kenya\" -> \"Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.\""
+    },
+    {
+      "f": 639,
+      "t": 10.65,
+      "u": 0.56882,
+      "what": "caption \"Uasin Gishu\nArrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.\" -> \"\""
+    },
+    {
+      "f": 700,
+      "t": 11.67,
+      "u": 0.58,
+      "what": "grade space -> room",
+      "lumaBefore": 226.74,
+      "lumaAfter": 226.99
+    },
+    {
+      "f": 700,
+      "t": 11.67,
+      "u": 0.58,
+      "what": "exposure 1.08 -> 1",
+      "lumaBefore": 226.74,
+      "lumaAfter": 226.99
+    },
+    {
+      "f": 700,
+      "t": 11.67,
+      "u": 0.58,
+      "what": "caption \"\" -> \"Rift highlands\""
+    },
+    {
+      "f": 864,
+      "t": 14.4,
+      "u": 0.78,
+      "what": "caption \"Rift highlands\" -> \"\""
+    }
+  ],
+  "handoff": {
+    "filmLast": {
+      "p": [
+        0.04,
+        1.02,
+        0.28
+      ],
+      "l": [
+        0.0806,
+        0.9186,
+        -0.714
+      ],
+      "fov": 40,
+      "luma": 91.9
+    },
+    "roomFirst": {
+      "p": [
+        0.04,
+        1.02,
+        0.28
+      ],
+      "l": [
+        0.0806,
+        0.9186,
+        -0.714
+      ],
+      "fov": 40,
+      "luma": 89.84
+    },
+    "positionGap": 0,
+    "lumaGap": -2.06
+  }
+}

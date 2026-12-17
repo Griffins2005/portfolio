@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Journal stack experiment</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px/1.4 ui-sans-serif, system-ui;
+        background: #e8e2d8;
+        color: #1c1814;
+      }
+      #stage {
+        position: relative;
+        width: min(420px, 92vw);
+        height: 360px;
+        margin: 40px auto;
+        background: linear-gradient(#d7cbb8, #cfc0a8);
+        border: 1px solid #a89070;
+      }
+      .book {
+        position: absolute;
+        left: 110px;
+        width: 200px;
+        border: 1px solid #2a2018;
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        font: 600 12px/1 ui-serif, Georgia, serif;
+        transition: top 280ms cubic-bezier(0.22, 1, 0.36, 1), left 280ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .book.read {
+        left: 40px;
+        transform: rotate(-6deg);
+      }
+      #pad {
+        position: absolute;
+        right: 24px;
+        bottom: 24px;
+        width: 140px;
+        height: 180px;
+        background: #f7f1e4;
+        border: 1px solid #b0a08a;
+        padding: 10px;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 220ms linear, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        font: 12px/1.35 ui-serif, Georgia, serif;
+      }
+      #pad.open {
+        opacity: 1;
+        transform: none;
+      }
+      #ui {
+        text-align: center;
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      button {
+        padding: 8px 12px;
+      }
+      #log {
+        max-width: 520px;
+        margin: 16px auto;
+        font: 12px/1.4 ui-monospace, monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 style="text-align: center; font-size: 18px">Journal stack experiment (isolated)</h1>
+    <div id="stage"></div>
+    <div id="ui">
+      <button id="remove">Remove middle (2)</button>
+      <button id="return">Return</button>
+      <button id="interrupt">Interrupt</button>
+      <button id="esc">Esc</button>
+    </div>
+    <div id="log"></div>
+    <script type="module">
+      // Mirrors inventory.ts centers math (duplicated here so the demo stays self-contained).
+      function journalCenters(thicknesses, openIndex, base, gap = 0) {
+        const centers = thicknesses.map(() => null);
+        let cursor = base;
+        thicknesses.forEach((thickness, index) => {
+          if (index === openIndex) return;
+          centers[index] = cursor + thickness / 2;
+          cursor += thickness + gap;
+        });
+        return centers;
+      }
+
+      const thicknesses = [36, 36, 36, 36, 36];
+      const colors = ["#5a3a28", "#2c3e6b", "#7a2430", "#3a4a3a", "#6a5a40"];
+      const labels = ["LTSCT", "CRAIIVE", "AI Lab", "INFO 1300", "Blockchain"];
+      const base = 40;
+      const gap = 4;
+      const stage = document.getElementById("stage");
+      const pad = Object.assign(document.createElement("div"), { id: "pad", textContent: "Reading surface / notepad" });
+      stage.append(pad);
+      const log = document.getElementById("log");
+      let openIndex = null;
+      let interruptToken = 0;
+
+      const books = labels.map((label, i) => {
+        const el = document.createElement("div");
+        el.className = "book";
+        el.textContent = label;
+        el.style.height = `${thicknesses[i]}px`;
+        el.style.background = colors[i];
+        el.style.color = "#f5f0e8";
+        stage.append(el);
+        return el;
+      });
+
+      function render() {
+        const centers = journalCenters(thicknesses, openIndex, base, gap);
+        books.forEach((el, i) => {
+          if (openIndex === i) {
+            el.classList.add("read");
+            el.style.top = "120px";
+          } else {
+            el.classList.remove("read");
+            const y = 300 - (centers[i] + thicknesses[i] / 2);
+            el.style.top = `${y}px`;
+          }
+        });
+        pad.classList.toggle("open", openIndex !== null);
+        log.textContent = JSON.stringify({ openIndex, centers }, null, 2);
+      }
+
+      document.getElementById("remove").onclick = () => {
+        const token = ++interruptToken;
+        openIndex = 2;
+        render();
+        // Simulated lift delay — interrupt clears token
+        setTimeout(() => {
+          if (token !== interruptToken) return;
+          render();
+        }, 300);
+      };
+      document.getElementById("return").onclick = () => {
+        interruptToken++;
+        openIndex = null;
+        render();
+      };
+      document.getElementById("interrupt").onclick = () => {
+        interruptToken++;
+        openIndex = 2;
+        render();
+        setTimeout(() => {
+          interruptToken++;
+          openIndex = null;
+          render();
+        }, 120);
+      };
+      document.getElementById("esc").onclick = () => {
+        interruptToken++;
+        openIndex = null;
+        render();
+      };
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          interruptToken++;
+          openIndex = null;
+          render();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>

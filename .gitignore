@@ -49,3 +49,11 @@ next-env.d.ts
 *.swp
 *.swo
 *~
+docs/
+docs/research/evidence/felix/scripts/
+
+# lightmap bake scratch (scene export, logs, previews)
+tools/bake/.cache/
+
+# verification harness dependencies
+tools/verify/node_modules/

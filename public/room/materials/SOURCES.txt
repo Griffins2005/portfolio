@@ -1,0 +1,4 @@
+mahogany-color.webp, mahogany-normal.webp, mahogany-roughness.webp
+  "Dark Wood" by Poly Haven, https://polyhaven.com/a/dark_wood
+  Licence: CC0 1.0 (public domain). 2k diffuse, OpenGL normal and roughness maps, re-encoded as WebP.
+  Photographed tile covers 2 m x 2 m.

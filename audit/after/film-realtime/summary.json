@@ -1,0 +1,30 @@
+{
+  "filmSeconds": 24.87,
+  "frames": 1487,
+  "frameMs": {
+    "median": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "worst": 66.6
+  },
+  "over25ms": 4,
+  "over50ms": 1,
+  "longTasksDuringFilm": [
+    {
+      "at": 3221,
+      "ms": 67
+    }
+  ],
+  "jsHeapMB": 25,
+  "health": {
+    "canvases": 137,
+    "lost2d": 0,
+    "lostWebgl": 0,
+    "paintedTextures": 121,
+    "lostTextures": 0,
+    "blankTextures": [],
+    "luma": 88.6
+  },
+  "pageErrors": [],
+  "videoBytes": 9480296
+}

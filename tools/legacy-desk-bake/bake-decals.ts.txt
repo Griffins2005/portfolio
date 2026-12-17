@@ -1,0 +1,135 @@
+import * as THREE from "three";
+
+type TrackTexture = (texture: THREE.Texture, colorSpace?: THREE.ColorSpace) => THREE.Texture;
+type TrackMaterial = <T extends THREE.Material>(material: T) => T;
+type TrackGeometry = (geometry: THREE.BufferGeometry) => THREE.BufferGeometry;
+
+/**
+ * Soft contact blobs — the browser stand-in for a Cycles AO/lightmap bake.
+ * Felix’s rooms get this for free from irradiance; we paint it under props.
+ */
+export function createBakeDecals(
+  trackTexture: TrackTexture,
+  trackMaterial: TrackMaterial,
+  trackGeometry: TrackGeometry,
+) {
+  const blob = document.createElement("canvas");
+  blob.width = 128;
+  blob.height = 128;
+  const ctx = blob.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, "rgba(18, 10, 6, 0.55)");
+  grad.addColorStop(0.35, "rgba(18, 10, 6, 0.28)");
+  grad.addColorStop(0.7, "rgba(18, 10, 6, 0.08)");
+  grad.addColorStop(1, "rgba(18, 10, 6, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  const map = trackTexture(new THREE.CanvasTexture(blob));
+  map.premultiplyAlpha = true;
+
+  function contact(
+    parent: THREE.Object3D,
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    depth: number,
+    opacity = 0.85,
+    yaw = 0,
+  ) {
+    const mesh = new THREE.Mesh(
+      trackGeometry(new THREE.PlaneGeometry(width, depth)),
+      trackMaterial(
+        new THREE.MeshBasicMaterial({
+          map,
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      ),
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = yaw;
+    mesh.position.set(x, y, z);
+    mesh.renderOrder = 2;
+    mesh.raycast = () => {};
+    parent.add(mesh);
+    return mesh;
+  }
+
+  /** Warm lamp pool on the desk — emissive fill without another PointLight. */
+  function lampPool(parent: THREE.Object3D, x: number, y: number, z: number, radius: number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const c = canvas.getContext("2d");
+    if (!c) throw new Error("canvas");
+    const g = c.createRadialGradient(64, 64, 2, 64, 64, 60);
+    g.addColorStop(0, "rgba(255, 190, 110, 0.42)");
+    g.addColorStop(0.4, "rgba(255, 170, 90, 0.16)");
+    g.addColorStop(1, "rgba(255, 160, 80, 0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+    const glow = trackTexture(new THREE.CanvasTexture(canvas));
+    glow.premultiplyAlpha = true;
+    const mesh = new THREE.Mesh(
+      trackGeometry(new THREE.PlaneGeometry(radius * 2, radius * 2)),
+      trackMaterial(
+        new THREE.MeshBasicMaterial({
+          map: glow,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          toneMapped: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      ),
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, y, z);
+    mesh.renderOrder = 3;
+    mesh.raycast = () => {};
+    parent.add(mesh);
+    return mesh;
+  }
+
+  /** Corner/wall dirt strip — fake baked AO where floor meets wall. */
+  function skirtingDirt(parent: THREE.Object3D, width: number, height: number, x: number, y: number, z: number, rotY: number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 128;
+    const c = canvas.getContext("2d");
+    if (!c) throw new Error("canvas");
+    for (let row = 0; row < 128; row += 1) {
+      const t = row / 127;
+      const a = Math.pow(1 - t, 1.8) * 0.38;
+      c.fillStyle = `rgba(42, 28, 18, ${a})`;
+      c.fillRect(0, 127 - row, 64, 1);
+    }
+    const tex = trackTexture(new THREE.CanvasTexture(canvas));
+    tex.premultiplyAlpha = true;
+    const mesh = new THREE.Mesh(
+      trackGeometry(new THREE.PlaneGeometry(width, height)),
+      trackMaterial(
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          toneMapped: false,
+          side: THREE.DoubleSide,
+        }),
+      ),
+    );
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotY;
+    mesh.renderOrder = 1;
+    mesh.raycast = () => {};
+    parent.add(mesh);
+    return mesh;
+  }
+
+  return { contact, lampPool, skirtingDirt };
+}
