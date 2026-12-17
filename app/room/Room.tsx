@@ -516,7 +516,7 @@ export default function Room() {
   const readSide = useCallback((side: "verso" | "recto") => studyRef.current?.readSide(side), []);
 
   useEffect(() => {
-    if (phase !== "call") {
+    if (phase !== "call" || view !== "room") {
       soundRef.current?.stopRing();
       return;
     }
@@ -540,7 +540,7 @@ export default function Room() {
       window.clearTimeout(timer);
       if (waiting) (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(waiting);
     };
-  }, [ensureSound, phase]);
+  }, [ensureSound, phase, view]);
 
   useEffect(() => {
     if (phase !== "arrival") {
