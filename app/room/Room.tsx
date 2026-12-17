@@ -14,9 +14,10 @@ import {
   type Volume,
 } from "@/lib/room-content";
 import "./room.css";
-import { DeskGlobe } from "./desk-globe";
 import { Television } from "./screens";
+import { decideView, qualityLabel, readQuality, rememberRoom, writeQuality, type Quality, type ViewDecision } from "./quality";
 import { createSound, type RoomSound } from "./sound";
+import { StillStudy } from "./still-study";
 import type { Shot, StudyHandle, StudyPick } from "./study";
 import { Terminal } from "./terminal";
 
@@ -263,6 +264,8 @@ export default function Room() {
   const [volume, setVolume] = useState(35);
   const [filmOn, setFilmOn] = useState(false);
   const [booted, setBooted] = useState(false);
+  const [decision, setDecision] = useState<ViewDecision | null>(null);
+  const [quality, setQuality] = useState<Quality>("auto");
   const [clock, setClock] = useState("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -409,9 +412,16 @@ export default function Room() {
   };
 
   useEffect(() => {
+    setDecision(decideView());
+    setQuality(readQuality());
+  }, []);
+
+  const view = decision?.view;
+  useEffect(() => {
+    if (view === "static") return;
     document.body.classList.add("room-open");
     return () => document.body.classList.remove("room-open");
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     const level = (filmOn ? volume * 0.35 : volume) / 100;
@@ -433,7 +443,7 @@ export default function Room() {
     const plate = plateRef.current;
     const caption = captionRef.current;
     const progress = progressRef.current;
-    if (!canvas || !crt || !tv || !veil || !plate || !caption || !progress) return;
+    if (view !== "room" || !canvas || !crt || !tv || !veil || !plate || !caption || !progress) return;
     let dead = false;
     let handle: StudyHandle | null = null;
     void import("./study").then(({ mountStudy }) => {
@@ -447,6 +457,7 @@ export default function Room() {
           soundRef.current?.stopIntro();
           setPhase("room");
         },
+        { quality: readQuality() },
       );
       studyRef.current = handle;
       setBooted(true);
@@ -460,7 +471,7 @@ export default function Room() {
       handle?.dispose();
       studyRef.current = null;
     };
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     const study = studyRef.current;
@@ -555,9 +566,7 @@ export default function Room() {
       }
       if (phase === "arrival") {
         event.preventDefault();
-        soundRef.current?.stopIntro();
-        studyRef.current?.showRoom();
-        setPhase("room");
+        skipIntro();
         return;
       }
       if (phase === "room" && (stateRef.current.book !== null || stateRef.current.journal !== null)) {
@@ -589,14 +598,26 @@ export default function Room() {
     const sound = ensureSound();
     sound?.stopRing();
     sound?.intro();
-    setRainOn(true);
-    sound?.setRain(true, volume / 100);
     setPhase("arrival");
     if (studyRef.current) studyRef.current.playArrival();
     else pending.current = "arrival";
   }
 
   function declineCall() {}
+
+  function skipIntro() {
+    soundRef.current?.stopIntro();
+    studyRef.current?.showRoom();
+    setPhase("room");
+  }
+
+  function cycleQuality() {
+    const order: Quality[] = ["auto", "hifi", "lite"];
+    const next = order[(order.indexOf(quality) + 1) % order.length];
+    setQuality(next);
+    writeQuality(next);
+    studyRef.current?.setQuality(next);
+  }
 
   function replay() {
     clear();
@@ -664,6 +685,18 @@ export default function Room() {
             : null;
   const openChapter = openPlace?.chapters[Math.min(chapter, openPlace.chapters.length - 1)];
 
+  if (decision?.view === "static") {
+    return (
+      <StillStudy
+        decision={decision}
+        onTry={() => {
+          rememberRoom();
+          setDecision({ view: "room", reason: null, canTry: true });
+        }}
+      />
+    );
+  }
+
   return (
     <div className={`room ${phase}`} data-phase={phase} data-focus={phase === "room" ? (target ?? "rest") : undefined}>
       <a className="room-skip" href="/about">
@@ -699,20 +732,6 @@ export default function Room() {
             {phase === "room" && (
               <>
                 {target === "phone" && <Directory onPutDown={clear} />}
-                <DeskGlobe
-                  active={target === "globe"}
-                  onBody={() => {
-                    if (target === "globe" && !placeId) clear();
-                    else {
-                      setPlaceId(null);
-                      setTarget("globe");
-                    }
-                  }}
-                  onPlace={(id) => {
-                    setTarget("globe");
-                    setPlaceId((current) => (current === id ? null : id));
-                  }}
-                />
                 {folio && (
                   <aside className={`slip ${target === "phone" ? "slip-phone" : target === "window" ? "slip-window" : "slip-globe"}`} aria-label={folio.title}>
                     <button type="button" className="slip-close" onClick={() => (openPlace ? setPlaceId(null) : clear())} aria-label="Put the paper down">
@@ -868,8 +887,17 @@ export default function Room() {
             {rainOn ? "Rain on" : "Rain off"}
           </button>
           <input type="range" min={0} max={100} value={volume} aria-label="Rain volume" onChange={(event) => setVolume(Number(event.target.value))} />
+          <button type="button" onClick={cycleQuality} title="Picture quality: Auto lowers the resolution when frames run slow">
+            Quality: {qualityLabel[quality]}
+          </button>
           <a href="/about">Text edition</a>
         </div>
+      )}
+
+      {phase === "arrival" && (
+        <button type="button" className="skip-intro" onClick={skipIntro}>
+          Skip intro <kbd>Esc</kbd>
+        </button>
       )}
 
       {phase === "call" && (

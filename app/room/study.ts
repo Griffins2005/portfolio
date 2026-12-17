@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { Quality } from "./quality";
 import { createRayFlight } from "./world/ray-flight";
 import { createStudyRoom } from "./world/study-room";
 
@@ -26,6 +27,8 @@ export type StudyHandle = {
   playArrival: () => void;
   showRoom: () => void;
   dispose: () => void;
+  /** Resolution and shadows. Antialiasing is chosen once, when the room is built. */
+  setQuality: (quality: Quality) => void;
   /** Production-audit hooks only — not product UI. */
   audit: {
     setBakeEnabled: (on: boolean) => boolean;
@@ -36,6 +39,7 @@ export type StudyHandle = {
     /** Tune the grade live: layer strengths, exposure, tone mapping. */
     setLook: (next: { sky?: number; lamp?: number; vista?: number; exposure?: number; toneMapping?: "aces" | "agx" | "neutral" }) => unknown;
     bakeStatus: () => ReturnType<ReturnType<typeof createStudyRoom>["bakeStatus"]>;
+    renderScale: () => { quality: Quality; ratio: number; cap: number; antialias: boolean; preserve: boolean };
     journalStackStatus: () => ReturnType<ReturnType<typeof createStudyRoom>["journalStackStatus"]>;
     interruptJournals: () => ReturnType<ReturnType<typeof createStudyRoom>["interruptJournals"]>;
     scrubFlight: (progress: number) => unknown;
@@ -100,17 +104,27 @@ export function mountStudy(
   },
   onPick: (pick: StudyPick) => void,
   onArrivalDone: () => void,
+  options: { quality?: Quality } = {},
 ): StudyHandle {
   let alive = true;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Only the audit scripts read pixels back after the frame; visitors do not pay for a kept buffer.
+  const preserve = navigator.webdriver || new URLSearchParams(window.location.search).has("audit");
+  let quality: Quality = options.quality ?? "auto";
+  const deviceRatio = window.devicePixelRatio || 1;
+  const capFor = (q: Quality) => (q === "hifi" ? Math.min(deviceRatio, 2) : q === "lite" ? Math.min(deviceRatio, 1) : Math.min(deviceRatio, 1.5));
+  let ratioCap = capFor(quality);
+  let ratio = ratioCap;
+  // A sharp screen hides jaggies already: past 1.5 device pixels Auto leaves multisampling to High.
+  const antialias = quality === "hifi" || (quality === "auto" && deviceRatio < 1.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias, alpha: false, preserveDrawingBuffer: preserve, powerPreference: "high-performance" });
+  renderer.setPixelRatio(ratio);
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // AgX keeps the lamp's hot spots and the window from clipping to flat white the way a camera would.
   const grade = { toneMapping: THREE.AgXToneMapping as THREE.ToneMapping, exposure: 1.0 };
   renderer.toneMapping = grade.toneMapping;
   renderer.toneMappingExposure = grade.exposure;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = quality !== "lite";
   // three r187+: PCFSoftShadowMap removed — PCF + higher maps + bias soften the contact.
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x6d7678, 1);
@@ -530,10 +544,44 @@ export function mountStudy(
     }
   }
 
+  // Auto quality: when frames run long, draw fewer pixels; when they stay short for a while, more.
+  const RATIO_FLOOR = 0.6;
+  const pace = { sum: 0, count: 0, calm: 0, hold: 0 };
+  function setRatio(next: number) {
+    if (Math.abs(next - ratio) < 0.01) return;
+    ratio = next;
+    renderer.setPixelRatio(ratio);
+    resize();
+  }
+  function govern(ms: number) {
+    if (quality !== "auto" || preserve || document.hidden || (mode !== "room" && mode !== "arrival")) return;
+    pace.sum += Math.min(ms, 60);
+    pace.count += 1;
+    if (pace.count < 30) return;
+    const mean = pace.sum / pace.count;
+    pace.sum = 0;
+    pace.count = 0;
+    if (pace.hold > 0) pace.hold -= 1;
+    if (mean > 24 && ratio > RATIO_FLOOR) {
+      setRatio(Math.max(RATIO_FLOOR, ratio - 0.2));
+      pace.calm = 0;
+      pace.hold = 4;
+    } else if (mean < 15 && ratio < ratioCap && pace.hold === 0) {
+      pace.calm += 1;
+      if (pace.calm >= 4) {
+        setRatio(Math.min(ratioCap, ratio + 0.2));
+        pace.calm = 0;
+      }
+    } else pace.calm = 0;
+  }
+
   function frame(now: number) {
     if (!alive) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const ms = now - last;
+    // The film keeps its length down to 10 fps; the room's springs stay stable at 20.
+    const dt = Math.min(mode === "arrival" ? 0.1 : 0.05, ms / 1000);
     last = now;
+    govern(ms);
     if (mode === "arrival") stepArrival(dt);
     else if (mode === "room") stepRoom(dt);
     else if (!held) renderer.clear();
@@ -543,6 +591,22 @@ export function mountStudy(
   live = true;
 
   const handle: StudyHandle = {
+    setQuality(next) {
+      quality = next;
+      ratioCap = capFor(next);
+      pace.sum = 0;
+      pace.count = 0;
+      setRatio(ratioCap);
+      const shadows = next !== "lite";
+      if (renderer.shadowMap.enabled !== shadows) {
+        renderer.shadowMap.enabled = shadows;
+        studyRoom.scene.traverse((object) => {
+          const material = (object as THREE.Mesh).material;
+          if (!material) return;
+          for (const item of Array.isArray(material) ? material : [material]) item.needsUpdate = true;
+        });
+      }
+    },
     focus(next, section, row = null) {
       if (section) shelfSection = section;
       shelfRow = next === "shelf" ? row : null;
@@ -632,6 +696,7 @@ export function mountStudy(
         return { ...look, exposure: grade.exposure };
       },
       bakeStatus: () => studyRoom.bakeStatus(),
+      renderScale: () => ({ quality, ratio, cap: ratioCap, antialias, preserve }),
       journalStackStatus: () => studyRoom.journalStackStatus(),
       interruptJournals: () => studyRoom.interruptJournals(),
       scrubFlight: (progress) => {

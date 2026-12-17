@@ -20,11 +20,14 @@ export function outDir(name) {
 }
 
 export async function open({ width = 1440, height = 900, dpr = 1, video = null, reducedMotion = false, touch = false, cpuCanvas = false, headless = true } = {}) {
-  const browser = await chromium.launch({
+  // CDP_URL drives a Chrome that is already running (a Linux box without the Chrome channel installed).
+  const browser = process.env.CDP_URL
+    ? await chromium.connectOverCDP(process.env.CDP_URL)
+    : await chromium.launch({
     channel: "chrome",
     headless,
     args: [
-      "--use-angle=metal",
+      ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
       "--enable-gpu",
       "--ignore-gpu-blocklist",
       "--disable-background-timer-throttling",
@@ -111,7 +114,8 @@ export async function settled(page, extraMs = 250) {
       return status.settled && status.contentVisible;
     },
     null,
-    { timeout: 15000 },
+    // A software renderer (no GPU) needs far longer than 15 s for a camera move.
+    { timeout: Number(process.env.SETTLE_MS) || 15000 },
   );
   await page.waitForTimeout(extraMs);
   await frames(page, 2);

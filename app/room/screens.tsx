@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { aboutLines, directories, episodes, GEO_CREDIT, journals, projects, refFor, SPACE_CREDIT, type RoomRef } from "@/lib/room-content";
+import { identity } from "@/lib/registry";
 import { gradYear, siteName } from "@/lib/site";
 
 const channels = ["Home", "Community", "Games", "Films", "Football", "Playlists", "Settings"] as const;
@@ -236,35 +237,70 @@ export function Television({
   const won = tiles.every((value, index) => value === solvedPuzzle()[index]);
 
   return (
-    <div className="tv">
-      <div className="tv-channels">
-        {channels.map((item) => (
-          <button key={item} className={item === channel ? "on" : ""} onClick={() => setChannel(item)} type="button">
-            {item}
+    <div className="tv" data-channel={channel}>
+      <aside className="tv-connect" aria-label="Connect">
+        <span className="tv-connect-label">Connect</span>
+        <a href={identity.social.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+          in
+        </a>
+        <a href={identity.social.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+          GH
+        </a>
+        <a href={`mailto:${identity.email}`} aria-label="Email">
+          @
+        </a>
+      </aside>
+      <header className="tv-top">
+        <button type="button" className="tv-back" onClick={() => setChannel("Home")} disabled={channel === "Home"}>
+          ← Go Back
+        </button>
+        <span className="tv-brand">
+          Griffins<b>TV</b>
+        </span>
+        <div className="tv-remote">
+          <button type="button" onClick={() => step(-1)} aria-label="Previous channel">
+            ◀
           </button>
-        ))}
-      </div>
+          <button type="button" onClick={select} aria-label="Select">
+            ●
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label="Next channel">
+            ▶
+          </button>
+        </div>
+      </header>
       <div className="tv-show">
         {channel === "Home" && (
-          <>
-            <h2>GriffinsTV</h2>
-            <p className="tv-hint">The set stays in the room. Pick a channel here, with the arrow keys, or with the controller below.</p>
+          <div className="tv-home">
+            <article className="tv-card tv-about">
+              <span className="tv-pill">About Me</span>
+              <h2>{identity.name}</h2>
+              <p>
+                {identity.education.degree} at {identity.education.university}, class of {identity.gradYear}. {aboutLines[2]}
+              </p>
+              {aboutLines[3] && <p className="tv-badge">Open to: {aboutLines[3]}</p>}
+            </article>
             <div className="tv-tiles">
-              <button type="button" onClick={() => setChannel("Community")}>Community</button>
-              <button type="button" onClick={() => setChannel("Films")}>Short film</button>
-              <button type="button" onClick={() => setChannel("Games")}>Puzzle</button>
-              <button type="button" onClick={() => setChannel("Football")}>Football</button>
-              <button type="button" onClick={() => setChannel("Playlists")}>Playlists</button>
-              <button type="button" onClick={() => setChannel("Settings")}>Settings</button>
+              {(
+                [
+                  ["Community", "Community", `${episodes.length} episodes`],
+                  ["Films", "Short film", "Home and tomorrow"],
+                  ["Games", "Puzzle", "Sliding tiles"],
+                  ["Football", "Football", "Chelsea"],
+                  ["Playlists", "Playlists", "StreamSwap"],
+                  ["Settings", "Settings", rainOn ? "Rain on" : "Rain off"],
+                ] as const
+              ).map(([to, label, note]) => (
+                <button key={to} type="button" onClick={() => setChannel(to)}>
+                  <strong>{label}</strong>
+                  <small>{note}</small>
+                </button>
+              ))}
             </div>
-          </>
+          </div>
         )}
         {channel === "Community" && episodeNow && (
-          <>
-            <h2>{episodeNow.title}</h2>
-            <p className="tv-meta">
-              {episodeNow.where} · {episodeNow.when}
-            </p>
+          <div className="tv-episode">
             <div className="tv-photo">
               <Image
                 key={episodeNow.photos[shot]?.src}
@@ -274,29 +310,38 @@ export function Television({
                 sizes="(max-width: 760px) 90vw, 40vw"
               />
             </div>
-            <p>{episodeNow.text}</p>
-            <div className="tv-controls">
-              <button type="button" onClick={() => turn(-1)} aria-label="Previous episode">
-                ◀
-              </button>
-              <button type="button" onClick={() => setShot((current) => (current + 1) % episodeNow.photos.length)}>
-                Photo {shot + 1}/{episodeNow.photos.length}
-              </button>
-              <button type="button" onClick={() => turn(1)} aria-label="Next episode">
-                {show + 1}/{episodes.length} ▶
-              </button>
-              {episodeNow.links.map((link) => (
-                <a key={link.href} href={link.href} {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}>
-                  {link.label}
-                </a>
-              ))}
-              {episodeNow.related.map((ref) => (
-                <button key={ref.id} type="button" onClick={() => onGo?.(ref)}>
-                  {ref.label}
+            <article className="tv-card">
+              <span className="tv-pill">
+                Episode {show + 1}/{episodes.length}
+              </span>
+              <h2>{episodeNow.title}</h2>
+              <p className="tv-meta">
+                {episodeNow.where} · {episodeNow.when}
+              </p>
+              <p>{episodeNow.text}</p>
+              <div className="tv-controls">
+                <button type="button" onClick={() => turn(-1)} aria-label="Previous episode">
+                  ◀
                 </button>
-              ))}
-            </div>
-          </>
+                <button type="button" onClick={() => setShot((current) => (current + 1) % episodeNow.photos.length)}>
+                  Photo {shot + 1}/{episodeNow.photos.length}
+                </button>
+                <button type="button" onClick={() => turn(1)} aria-label="Next episode">
+                  {show + 1}/{episodes.length} ▶
+                </button>
+                {episodeNow.links.map((link) => (
+                  <a key={link.href} href={link.href} {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}>
+                    {link.label}
+                  </a>
+                ))}
+                {episodeNow.related.map((ref) => (
+                  <button key={ref.id} type="button" onClick={() => onGo?.(ref)}>
+                    {ref.label}
+                  </button>
+                ))}
+              </div>
+            </article>
+          </div>
         )}
         {channel === "Games" && (
           <>
@@ -388,14 +433,13 @@ export function Television({
           </>
         )}
       </div>
-      <div className="tv-remote">
-        <button type="button" onClick={() => step(-1)} aria-label="Previous channel">◀</button>
-        <button type="button" onClick={select} aria-label="Select">
-          ●
-        </button>
-        <button type="button" onClick={() => step(1)} aria-label="Next channel">▶</button>
-        <span>arrow keys change channel</span>
-      </div>
+      <nav className="tv-channels" aria-label="Channels">
+        {channels.map((item) => (
+          <button key={item} className={item === channel ? "on" : ""} onClick={() => setChannel(item)} type="button">
+            {item}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
