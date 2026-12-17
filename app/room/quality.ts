@@ -47,13 +47,13 @@ export function probeGpu() {
 export function decideView(): ViewDecision {
   const params = new URLSearchParams(window.location.search);
   const room: ViewDecision = { view: "room", reason: null, canTry: true };
+  const gpu = probeGpu();
+  if (!gpu.webgl2) return { view: "static", reason: "This browser cannot draw WebGL 2, which the room needs.", canTry: false };
   if (params.has("room")) {
     write(VIEW_KEY, "room");
     return room;
   }
   if (params.has("plain") || params.get("view") === "static") return { view: "static", reason: null, canTry: true };
-  const gpu = probeGpu();
-  if (!gpu.webgl2) return { view: "static", reason: "This browser cannot draw WebGL 2, which the room needs.", canTry: false };
   if (read(VIEW_KEY) === "room" || navigator.webdriver) return room;
   if (gpu.software) return { view: "static", reason: "This device is drawing 3D in software, without a graphics card, so the room would stutter.", canTry: true };
   if (gpu.caveat) return { view: "static", reason: "This browser warned that 3D graphics would run slowly here.", canTry: true };
