@@ -2788,10 +2788,26 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
     positions.needsUpdate = true;
   }
 
+  // Only what can be picked is tested: anything else in front was passed over anyway, and the
+  // grass, trees and walls are most of the triangles in the scene.
+  let pickables: THREE.Object3D[] = [];
+  let pickablesAt = -Infinity;
+  function pickTargets() {
+    const now = performance.now();
+    if (now - pickablesAt > 2000) {
+      pickables = [];
+      scene.traverse((object) => {
+        if (object.userData.pick) pickables.push(object);
+      });
+      pickablesAt = now;
+    }
+    return pickables;
+  }
+
   function pick(ndcX: number, ndcY: number): StudyPick | null {
     pointer.set(ndcX, ndcY);
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(scene.children, true);
+    const hits = raycaster.intersectObjects(pickTargets(), false);
     for (const hit of hits) {
       const pick = hit.object.userData.pick as StudyPick | undefined;
       if (pick) return pick;

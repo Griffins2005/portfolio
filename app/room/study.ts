@@ -127,6 +127,9 @@ export function mountStudy(
   renderer.shadowMap.enabled = quality !== "lite";
   // three r187+: PCFSoftShadowMap removed — PCF + higher maps + bias soften the contact.
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // The lamp's shadow map is drawn again only on a frame after something that casts a shadow moved.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.setClearColor(0x6d7678, 1);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const studyRoom = createStudyRoom({ reducedMotion });
@@ -193,12 +196,47 @@ export function mountStudy(
   });
   observer.observe(canvas);
 
+  let casters: THREE.Object3D[] = [];
+  let castersAt = -Infinity;
+  let casterPoses = new Float64Array(0);
+  /** Whether anything that casts a shadow has moved, or shown or hidden, since the last call. */
+  function castersMoved() {
+    const now = performance.now();
+    if (now - castersAt > 2000) {
+      casters = [];
+      studyRoom.scene.traverse((object) => {
+        if (object.castShadow) casters.push(object);
+      });
+      castersAt = now;
+      casterPoses = new Float64Array(casters.length * 17);
+    }
+    let moved = false;
+    casters.forEach((object, index) => {
+      const at = index * 17;
+      const elements = object.matrixWorld.elements;
+      for (let k = 0; k < 16; k += 1) {
+        if (casterPoses[at + k] !== elements[k]) {
+          casterPoses[at + k] = elements[k];
+          moved = true;
+        }
+      }
+      const shown = object.visible ? 1 : 2;
+      if (casterPoses[at + 16] !== shown) {
+        casterPoses[at + 16] = shown;
+        moved = true;
+      }
+    });
+    return moved;
+  }
+
   function stepRoom(dt: number) {
     studyRoom.update(dt, shot, pullJournalIndex, pullShelf, pullIndex, shelfRow);
     renderer.toneMapping = grade.toneMapping;
     renderer.toneMappingExposure = grade.exposure;
     renderer.setClearColor(0x7a93a8, 1);
     renderer.render(studyRoom.scene, studyRoom.camera);
+    // The world matrices are this frame's once it is drawn; a move shows in the next frame's shadow.
+    if (renderer.shadowMap.enabled && castersMoved()) renderer.shadowMap.needsUpdate = true;
     const focusReady = studyRoom.contentVisible();
     if (roomRoot instanceof HTMLElement) {
       roomRoot.dataset.focusReady = focusReady ? "1" : "0";
@@ -515,6 +553,7 @@ export function mountStudy(
     renderer.toneMapping = clearAir ? grade.toneMapping : THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = clearAir ? grade.exposure : 1.08;
     renderer.setClearColor(0x070910, 1);
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(studyRoom.scene, studyRoom.camera);
   }
 
@@ -600,6 +639,7 @@ export function mountStudy(
       const shadows = next !== "lite";
       if (renderer.shadowMap.enabled !== shadows) {
         renderer.shadowMap.enabled = shadows;
+        renderer.shadowMap.needsUpdate = true;
         studyRoom.scene.traverse((object) => {
           const material = (object as THREE.Mesh).material;
           if (!material) return;
@@ -655,6 +695,7 @@ export function mountStudy(
       finishFlight();
       studyRoom.snapRest();
       renderer.setClearColor(0x6d7678, 1);
+      renderer.shadowMap.needsUpdate = true;
       renderer.render(studyRoom.scene, studyRoom.camera);
     },
     dispose() {
