@@ -566,7 +566,7 @@ export function mountStudy(
       setRatio(Math.max(RATIO_FLOOR, ratio - 0.2));
       pace.calm = 0;
       pace.hold = 4;
-    } else if (mean < 15 && ratio < ratioCap && pace.hold === 0) {
+    } else if (mean < 19 && ratio < ratioCap && pace.hold === 0) {
       pace.calm += 1;
       if (pace.calm >= 4) {
         setRatio(Math.min(ratioCap, ratio + 0.2));
