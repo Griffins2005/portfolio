@@ -262,7 +262,6 @@ export default function Room() {
   const [episode, setEpisode] = useState<{ id: string; nonce: number } | null>(null);
   const [rainOn, setRainOn] = useState(false);
   const [volume, setVolume] = useState(35);
-  const [filmOn, setFilmOn] = useState(false);
   const [booted, setBooted] = useState(false);
   const [decision, setDecision] = useState<ViewDecision | null>(null);
   const [quality, setQuality] = useState<Quality>("auto");
@@ -293,14 +292,12 @@ export default function Room() {
     setBook(null);
     setJournal(null);
     setPlaceId(null);
-    setFilmOn(false);
   }, []);
 
   /** Follow a cross-reference: go to the object in the room that keeps the related record, and open it there. */
   const go = useCallback(
     (ref: RoomRef) => {
       ensureSound()?.blip();
-      setFilmOn(false);
       setBook(null);
       setJournal(null);
       setPlaceId(null);
@@ -424,9 +421,9 @@ export default function Room() {
   }, [view]);
 
   useEffect(() => {
-    const level = (filmOn ? volume * 0.35 : volume) / 100;
+    const level = volume / 100;
     soundRef.current?.setRain(rainOn, level);
-  }, [filmOn, rainOn, volume]);
+  }, [rainOn, volume]);
 
   useEffect(() => {
     const tick = () => setClock(new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
@@ -787,7 +784,7 @@ export default function Room() {
               <Terminal active={phase === "room" && target === "computer"} command={command} onGo={go} />
             </div>
             <div className="screen-layer tv-layer" ref={tvRef}>
-              <Television rainOn={rainOn} onRain={setRainOn} onAudible={setFilmOn} active={phase === "room" && target === "tv"} episode={episode} onGo={go} />
+              <Television active={phase === "room" && target === "tv"} episode={episode} onGo={go} onBack={clear} />
             </div>
           </div>
         </div>
