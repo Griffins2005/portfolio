@@ -2398,7 +2398,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   );
   rocker.position.set(0, -0.146, 0.01);
   rocker.userData.bake = "skip";
-  rocker.userData.pick = tvPick;
+  rocker.userData.pick = { kind: "power" } satisfies StudyPick;
   set.add(rocker);
   scene.add(set);
 

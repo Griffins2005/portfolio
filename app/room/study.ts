@@ -13,7 +13,9 @@ export type StudyPick =
   /** One shelf of the bookcase: its rail and its name plate. */
   | { kind: "row"; shelf: ShelfId }
   | { kind: "journal"; index: number }
-  | { kind: "place"; id: string };
+  | { kind: "place"; id: string }
+  /** The television's power button. */
+  | { kind: "power" };
 
 export type StudyHandle = {
   /** `row` is the one shelf of the bookcase to stand close to; without it the whole case is framed. */

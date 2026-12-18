@@ -389,6 +389,15 @@ export default function Room() {
       activate("shelf", pick.shelf);
       return;
     }
+    if (pick.kind === "power") {
+      if (stateRef.current.target === "tv") {
+        setTvOn((current) => !current);
+        return;
+      }
+      setTvOn(true);
+      activate("tv");
+      return;
+    }
     if (pick.kind === "journal") {
       // Pad at the stack — keep current shot (usually rest); do not fly to the work close-up.
       setJournal(pick.index);
@@ -407,8 +416,11 @@ export default function Room() {
       clear();
       return;
     }
-    // Touching the set anywhere, or its power button, is what turns it on.
-    if (pick.shot === "tv") setTvOn(true);
+    // Touching the set anywhere turns it on; at the set, that is all it does. Its button switches it.
+    if (pick.shot === "tv") {
+      setTvOn(true);
+      if (stateRef.current.target === "tv") return;
+    }
     activate(pick.shot);
   };
 
