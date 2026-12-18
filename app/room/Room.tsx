@@ -7,6 +7,7 @@ import {
   directories,
   GEO_CREDIT,
   journals,
+  MUSIC_CREDIT,
   places,
   shelves,
   type RoomRef,
@@ -250,6 +251,7 @@ function Directory({ onPutDown }: { onPutDown: () => void }) {
 export default function Room() {
   const [phase, setPhase] = useState<"call" | "arrival" | "room">("call");
   const [target, setTarget] = useState<Target | null>(null);
+  const [tvOn, setTvOn] = useState(false);
   const [section, setSection] = useState<ShelfId>("projects");
   const [book, setBook] = useState<number | null>(null);
   // The one shelf of the bookcase the camera stands close to; null frames the whole case.
@@ -405,6 +407,8 @@ export default function Room() {
       clear();
       return;
     }
+    // Touching the set anywhere, or its power button, is what turns it on.
+    if (pick.shot === "tv") setTvOn(true);
     activate(pick.shot);
   };
 
@@ -603,7 +607,7 @@ export default function Room() {
   function declineCall() {}
 
   function skipIntro() {
-    soundRef.current?.stopIntro();
+    soundRef.current?.stopIntro(0.8);
     studyRef.current?.showRoom();
     setPhase("room");
   }
@@ -784,7 +788,14 @@ export default function Room() {
               <Terminal active={phase === "room" && target === "computer"} command={command} onGo={go} />
             </div>
             <div className="screen-layer tv-layer" ref={tvRef}>
-              <Television active={phase === "room" && target === "tv"} episode={episode} onGo={go} onBack={clear} />
+              <Television
+                active={phase === "room" && target === "tv"}
+                power={tvOn}
+                onPower={setTvOn}
+                episode={episode}
+                onGo={go}
+                onBack={clear}
+              />
             </div>
           </div>
         </div>
@@ -892,9 +903,12 @@ export default function Room() {
       )}
 
       {phase === "arrival" && (
-        <button type="button" className="skip-intro" onClick={skipIntro}>
-          Skip intro <kbd>Esc</kbd>
-        </button>
+        <>
+          <button type="button" className="skip-intro" onClick={skipIntro}>
+            Skip intro <kbd>Esc</kbd>
+          </button>
+          <p className="intro-credit">{MUSIC_CREDIT}</p>
+        </>
       )}
 
       {phase === "call" && (

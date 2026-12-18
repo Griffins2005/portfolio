@@ -82,6 +82,10 @@ export type StudyHandle = {
     filmBegin: () => void;
     /** Advance the held film by exactly dt seconds and draw that frame. */
     filmStep: (dt: number) => { done: boolean; progress: number; clearAir: boolean; approach: number; caption: string };
+    /** Run the whole film at a fixed step without drawing: [t, progress, immersed, clearAir, caption, x, y, z] every 0.1 s. */
+    filmTimeline: (dt?: number) => (number | string)[][];
+    /** Restart the film, run it to this many seconds without drawing, then draw that frame. */
+    filmSeek: (seconds: number) => void;
     /** Mean colour of the frame just drawn, whole and on a 4 x 3 grid (sRGB, 0-255). */
     frameStats: () => { mean: number[]; luma: number; cells: number[] };
     /**
@@ -833,6 +837,29 @@ export function mountStudy(
           approach: frame?.approach ?? 0,
           caption: frame?.caption ?? "",
         };
+      },
+      filmTimeline: (dt = 1 / 60) => {
+        handle.playArrival();
+        mode = "idle";
+        held = true;
+        const rows: (number | string)[][] = [];
+        for (let i = 0; i < 12000; i += 1) {
+          const frame = rayFlight.update(dt, studyRoom.camera);
+          if (i % 6 === 0 || frame.done) {
+            rows.push([+(i * dt).toFixed(2), +frame.progress.toFixed(3), +frame.immersed.toFixed(2), frame.clearAir ? 1 : 0, frame.caption.split("\n")[0], ...studyRoom.camera.position.toArray().map((v) => +v.toFixed(2))]);
+          }
+          if (frame.done) break;
+        }
+        return rows;
+      },
+      filmSeek: (seconds) => {
+        handle.playArrival();
+        mode = "idle";
+        held = true;
+        arrivalDone = false;
+        const dt = 1 / 60;
+        for (let i = 0; i < Math.round(seconds / dt); i += 1) rayFlight.update(dt, studyRoom.camera);
+        stepArrival(dt);
       },
       focusTrace: (steps, dt = 1 / 60) => {
         const wasMode = mode;

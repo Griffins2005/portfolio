@@ -60,8 +60,9 @@ const ROOM_FRONT = 0.42;
 const ROOM_H = 1.96;
 
 const POSES: Record<Shot, Pose> = {
-  // Eye-level rest: CRT on the right third, window and lamp on the left (asymmetrical balance).
-  rest: { position: new THREE.Vector3(0.04, 1.02, 0.28), look: new THREE.Vector3(0.08, 0.92, -0.7), fov: 40 },
+  // Standing just inside the door, behind the chair: the whole desk, the window and the lamp at once, the
+  // way a visitor first takes in a room. Closer and lower, the desk filled the view.
+  rest: { position: new THREE.Vector3(0.06, 1.2, 0.37), look: new THREE.Vector3(0.0, 0.94, -0.9), fov: 50 },
   // Out through the open half of the window, clear of the lamp.
   window: { position: new THREE.Vector3(-0.72, 1.2, -0.32), look: new THREE.Vector3(-0.74, 1.12, -12), fov: 34 },
   computer: { position: new THREE.Vector3(SCREEN.x, SCREEN.y - 0.02, SCREEN.z + 0.68), look: new THREE.Vector3(SCREEN.x, SCREEN.y - 0.02, SCREEN.z), fov: 30 },
@@ -71,8 +72,8 @@ const POSES: Record<Shot, Pose> = {
   phone: { position: new THREE.Vector3(-0.46, 1.22, -0.52), look: new THREE.Vector3(-1.08, 1.22, -0.52), fov: 34 },
   // Far enough back that all three shelves and their labels are in frame (the top and bottom rows were cut off).
   shelf: { position: new THREE.Vector3(0.5, 1.15, 0.3), look: new THREE.Vector3(0.63, 1.14, -0.98), fov: 40 },
-  // The whole set and the controller on its table in frame (the top of the screen was cut off), from far enough
-  // to the right that the desk keyboard stays clear of the picture.
+  // The whole set on its table in frame (the top of the screen was cut off), from far enough to the right that
+  // the desk keyboard stays clear of the picture.
   tv: { position: new THREE.Vector3(-0.3, 0.92, 0.02), look: new THREE.Vector3(0.73, 0.78, -0.16), fov: 32 },
 };
 
@@ -2370,7 +2371,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
     width: 0.6,
     height: 0.338,
   };
-  const tvFill = () => ({ fillX: viewAspect >= 1.2 ? 0.8 : 0.94, fillY: 0.7 });
+  const tvFill = () => ({ fillX: viewAspect >= 1.2 ? 0.88 : 0.96, fillY: 0.8 });
   framed.tv = () =>
     framePose("tv", tvGlass, {
       fov: 32,
@@ -2390,6 +2391,15 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   power.position.set(0.28, -0.145, 0.01);
   power.userData.bake = "skip";
   set.add(power);
+  // The power button: a slim horizontal rocker centred under the glass, on the chin's front edge.
+  const rocker = new THREE.Mesh(
+    trackGeometry(new THREE.CapsuleGeometry(0.0032, 0.05, 4, 12).rotateZ(Math.PI / 2)),
+    standard({ color: "#2a2d35", roughness: 0.35, metalness: 0.6 }),
+  );
+  rocker.position.set(0, -0.146, 0.01);
+  rocker.userData.bake = "skip";
+  rocker.userData.pick = tvPick;
+  set.add(rocker);
   scene.add(set);
 
   // DualSense-inspired pad: Cosmic White shell, black sticks/triggers, asymmetric stick layout (~160×106×66 mm scaled).
@@ -2456,6 +2466,12 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
     pad.add(button);
   });
   scene.add(pad);
+  // The pad is cut from the picture: never drawn, cast no shadow, cannot be clicked. Its meshes stay
+  // in the graph only because the lightmap atlas is packed from this list and was baked with them.
+  pad.traverse((node) => {
+    node.layers.set(1);
+    delete node.userData.pick;
+  });
 
   // Felt pennant cut as a real triangle (an alpha-cut rectangle sorts badly and cannot be lightmapped).
   const pennant = canvasTexture(256, 128, (ctx) => {

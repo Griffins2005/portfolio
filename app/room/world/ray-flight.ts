@@ -18,8 +18,8 @@ import { createHaloMaterial, createPlanetMaterials } from "./earth-surface";
 type Ring = number[][];
 const kenya = kenyaJson as unknown as { arcs: Ring[]; uasin: Ring };
 
-const REST_POSITION = new THREE.Vector3(0.04, 1.02, 0.28);
-const REST_LOOK = new THREE.Vector3(0.08, 0.92, -0.7);
+const REST_POSITION = new THREE.Vector3(0.06, 1.2, 0.37);
+const REST_LOOK = new THREE.Vector3(0.0, 0.94, -0.9);
 const SCREEN_GLASS = new THREE.Vector3(0.22, 0.892, -0.53);
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
@@ -71,12 +71,17 @@ const SPACE_POINTS = [
 // the whole house, and the outside of the house does not bear a long look.
 // Short on purpose. From further out the whole house stands in the middle of the field, and the
 // outside of it does not hold up to being looked at. The cloud opens with the window already large.
+// Out of the cloud base high over the pasture, down onto the level strip the ground keeps clear for it,
+// and on at head height toward the open window.
 const LAND_POINTS = [
-  new THREE.Vector3(-1.45, 1.62, -6.2),
-  new THREE.Vector3(-1.25, 1.54, -4.8),
+  new THREE.Vector3(-1.45, 9.5, -34),
+  new THREE.Vector3(-1.4, 5.2, -24),
+  new THREE.Vector3(-1.32, 2.4, -15),
+  new THREE.Vector3(-1.24, 1.62, -8.5),
+  new THREE.Vector3(-1.16, 1.52, -5.6),
   new THREE.Vector3(-1.1, 1.49, -3.8),
 ];
-const LAND_FROM_Z = -6.2;
+const LAND_FROM_Z = -34;
 const LAND_TO_Z = -4.8;
 /** The open half of the window: x -0.93..-0.51, in the wall at z -1.12. */
 const CASEMENT = new THREE.Vector3(-0.74, 1.32, -1.12);
@@ -100,10 +105,6 @@ function track(keys: readonly Key[], linear = false) {
     return keys[keys.length - 1][1];
   };
 }
-/** Rises from nothing at `from` to one at `peak` and falls away again by `to`. */
-function swell(at: number, from: number, peak: number, to: number) {
-  return at < peak ? smooth((at - from) / (peak - from)) : 1 - smooth((at - peak) / (to - peak));
-}
 
 // ---- Space: how fast the ray flies, and where the camera rides, by the ray's z -----------------
 // Units a second. It leaves at speed (nothing waits on the Sun), eases past each planet, and slows
@@ -112,23 +113,22 @@ const spaceSpeed = track([
   [-238, 22], [-228, 36], [-200, 34], [-187, 20], [-176, 20], [-166, 32], [-142, 32], [-129, 19],
   [-114, 19], [-106, 24], [-98, 13], [-92, 6], [-88, 2.4], [-86, 1.95], [-83.6, 2.15], [-81.5, 2.8],
   // The name has been read. The rest of the deck is cloud and nothing else, so it does not linger.
-  [-79.8, 10], [-78.2, 18], [-76.2, 26], [-75, 28],
+  // Into the top of the deck slowly enough to see it close over: about half a second of the two in cloud.
+  [-79.8, 5], [-78.2, 4.6], [-76.2, 4.4], [-75, 4.4],
 ]);
-// Behind the ray (ahead of it, below zero). The camera starts out in front, looking back at the Sun:
-// the ray comes up out of the disc, passes it, and the camera falls in behind without a cut.
-const spaceFollow = track([[-238, -22], [-204, 0], [-176, 6.4], [-130, 7.5], [-106, 6.2], [-92, 3.6], [-84, 2.8], [-78, 2.2], [-75, 2]], true);
-const spaceLateral = track([[-238, 8.5], [-204, 8], [-186, 4], [-170, 2.4], [-150, -1.5], [-132, -3.6], [-114, -2.4], [-98, 0]]);
-const spaceRise = track([[-238, 2.5], [-204, 1.7], [-170, 1.2], [-120, 1.5], [-98, 0.9], [-80, 0.55], [-75, 0.5]]);
-/** How far ahead of the ray the camera looks: at the ray itself until it has gone by. */
-const spaceLead = track([[-210, 0], [-180, 12], [-110, 12], [-92, 5], [-80, 2.6], [-75, 2.4]]);
 const spaceFov = track([[-238, 44], [-190, 42], [-110, 38], [-88, 36], [-79.8, 36], [-76, 40]]);
 
 // ---- The land: by metres flown since the cloud ------------------------------------------------
-const landSpeed = track([[0, 14], [2.2, 12]]);
-const landFollow = track([[0, 1.15], [2.2, 1.05]]);
-const landRise = track([[0, 0.16], [2.2, 0.12]]);
-const landLateral = track([[0, -0.22], [2.2, -0.06]]);
-const landLead = track([[0, 2.2], [2.2, 1.8]]);
+// The first dozen metres are inside the cloud; it thins out over the next four.
+const LAND_CLEAR_FROM = 8.5;
+const LAND_CLEAR_OVER = 4;
+const landSpeed = track([[0, 7.5], [10, 7], [18, 5.6], [30, 4.6], [34, 4.4]]);
+// The camera is the ray: a hand's breadth behind its point, looking where it is going.
+const landFollow = track([[0, 0.3], [34, 0.3]]);
+const landRise = track([[0, 0], [34, 0]]);
+const landLateral = track([[0, 0], [34, 0]]);
+const landLead = track([[0, 3], [34, 3]]);
+const REST_FOV = 50;
 
 function latLon(lat: number, lon: number, radius: number) {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -278,7 +278,9 @@ export function createRayFlight(scene: THREE.Scene) {
     }
     return ((lo + hi) / 2) * full;
   }
-  const landStart = distanceAtZ(landCurve, landFull, LAND_FROM_Z);
+  const landStart = distanceAtZ(landCurve, landFull, LAND_FROM_Z + 1e-3);
+  // The film opens past Venus with the Earth ahead: from here on it is all seen from the ray.
+  const spaceStart = distanceAtZ(spaceCurve, spaceLength, -104);
   const landLength = distanceAtZ(landCurve, landFull, LAND_TO_Z) - landStart;
 
   // A point on a path with the frame the camera hangs from: along it, to its right, and above it.
@@ -315,9 +317,11 @@ export function createRayFlight(scene: THREE.Scene) {
       landEndCamera.clone().addScaledVector(rigged.tangent, 0.8),
       new THREE.Vector3(-0.92, 1.4, -2.2),
       CASEMENT.clone(),
-      new THREE.Vector3(-0.7, 1.28, -0.58),
-      new THREE.Vector3(-0.5, 1.18, -0.14),
-      new THREE.Vector3(-0.18, 1.08, 0.16),
+      // Rising as it comes in, well clear of the lamp (rim about 1.2 m) and the CRT, so the room opens
+      // out below rather than crowding the lens; then back and down to standing eye height.
+      new THREE.Vector3(-0.6, 1.56, -0.8),
+      new THREE.Vector3(-0.3, 1.6, -0.2),
+      new THREE.Vector3(-0.05, 1.42, 0.28),
       REST_POSITION.clone(),
     ],
     false,
@@ -328,7 +332,7 @@ export function createRayFlight(scene: THREE.Scene) {
   const homeWindow = distanceAtZ(homeCurve, homeLength, CASEMENT.z);
   const homeInside = homeLength - homeWindow;
   // Fast while the lens is still inside the cloud (the first two metres), then the old pace to the sash.
-  const homeSpeed = track([[0, 12], [1.7, 12], [homeWindow - 2.2, 4.8], [homeWindow, 1.9]]);
+  const homeSpeed = track([[0, 4.4], [Math.max(0.1, homeWindow - 1.2), 3.2], [homeWindow, 1.9]]);
   // The ray's own last leg: in through the casement ahead of the camera, over the desk, and round
   // onto the glass of the screen it was sent to.
   const rayHome = new THREE.CatmullRomCurve3(
@@ -759,10 +763,10 @@ export function createRayFlight(scene: THREE.Scene) {
   // Under the cloud base: torn scud the camera drops past, either side of the line it flies.
   const scudCards = (
     [
-      [0.35, -1.4, 0.55, 4.5, 0.5],
-      [0.8, 1.5, -0.15, 4, 0.4],
-      [1.3, -1.6, 0.4, 3.6, 0.32],
-      [1.8, 1.3, 0.7, 3.2, 0.24],
+      [9.4, -1.4, 0.55, 4.5, 0.5],
+      [10.4, 1.5, -0.15, 4, 0.4],
+      [11.5, -1.6, 0.4, 3.6, 0.32],
+      [12.6, 1.3, 0.7, 3.2, 0.24],
     ] as const
   ).map(([along, across, above, size, cover], index) => {
     const card = makeCard(scud, size, {
@@ -921,7 +925,8 @@ export function createRayFlight(scene: THREE.Scene) {
 
   function caption(z: number) {
     if (stage === 1) return "Rift highlands";
-    if (stage === 2 || z < -100) return "";
+    if (stage === 2) return "";
+    if (z < -97) return "Sunlight · 8 minutes 20 seconds from the Sun";
     if (z < -91) return "Earth";
     if (z < -86.5) return "Africa";
     if (z < -83.5) return "Kenya";
@@ -931,7 +936,7 @@ export function createRayFlight(scene: THREE.Scene) {
 
   function begin() {
     stage = 0;
-    travelled = 0;
+    travelled = spaceStart;
     primed = false;
     speed = -1;
     roll = 0;
@@ -963,7 +968,7 @@ export function createRayFlight(scene: THREE.Scene) {
     const outOf = (v: THREE.Vector3, out: THREE.Vector3) => out.copy(to.point).addScaledVector(to.tangent, v.x).addScaledVector(to.side, v.y).addScaledVector(to.lift, v.z);
     outOf(local, smoothed);
     outOf(localLook, smoothedLook);
-    speed = 9;
+    speed = landSpeed(0);
   }
 
   function update(dt: number, camera: THREE.PerspectiveCamera) {
@@ -1007,17 +1012,11 @@ export function createRayFlight(scene: THREE.Scene) {
       spaceFrame(travelled, at);
       z = at.point.z;
       head.position.copy(at.point);
-      desired.copy(at.point).addScaledVector(at.tangent, -spaceFollow(z)).addScaledVector(at.lift, spaceRise(z)).addScaledVector(at.side, spaceLateral(z));
-      look.copy(at.point).addScaledVector(at.tangent, spaceLead(z));
-      // A glance at each planet on the way by.
-      const mercuryGlance = swell(z, -202, -186, -174) * 0.4;
-      const venusGlance = swell(z, -152, -129, -112) * 0.45;
-      if (mercuryGlance > 0) look.lerp(MERCURY.at, mercuryGlance);
-      if (venusGlance > 0) look.lerp(VENUS.at, venusGlance);
+      // Seen from the ray itself: the Earth straight ahead, growing, and Kenya under the point of it.
+      desired.copy(at.point).addScaledVector(at.tangent, -0.35);
+      look.copy(at.point).addScaledVector(at.tangent, 6);
       fov = spaceFov(z);
-      spaceFrame(Math.min(spaceLength, travelled + 3), next);
-      bank = THREE.MathUtils.clamp(next.tangent.dot(at.side) * 2.4, -0.2, 0.2) * smooth((z + 226) / 20) * (1 - smooth((z + 100) / 12));
-      immersed = smooth((z - (SURFACE_Z - 0.3)) / 1.1);
+      immersed = smooth((z - (SURFACE_Z - 1.4)) / 1.3);
     } else if (stage === 1) {
       landFrame(travelled, at);
       z = at.point.z;
@@ -1025,7 +1024,8 @@ export function createRayFlight(scene: THREE.Scene) {
       desired.copy(at.point).addScaledVector(at.tangent, -landFollow(travelled)).addScaledVector(at.lift, landRise(travelled)).addScaledVector(at.side, landLateral(travelled));
       look.copy(at.point).addScaledVector(at.tangent, landLead(travelled));
       landFrame(Math.min(landLength, travelled + 2.5), next);
-      bank = THREE.MathUtils.clamp(next.tangent.dot(at.side) * 1.5, -0.16, 0.16);
+      bank = THREE.MathUtils.clamp(next.tangent.dot(at.side) * 1.5, -0.08, 0.08);
+      fov = 44;
     } else {
       // The ray stays ahead of the camera through the casement and across the desk, and is on the
       // glass before the camera has come round far enough to see the screen square on.
@@ -1039,6 +1039,7 @@ export function createRayFlight(scene: THREE.Scene) {
       look.copy(head.position).addScaledVector(lookGap, lead).lerp(REST_LOOK, smooth((approach - 0.8) / 0.2));
       at.point.copy(head.position);
       rayHome.getTangentAt(Math.min(1, landing), at.tangent).normalize();
+      fov = THREE.MathUtils.lerp(44, REST_FOV, smooth((approach - 0.45) / 0.5));
     }
 
     if (!primed) {
@@ -1073,7 +1074,7 @@ export function createRayFlight(scene: THREE.Scene) {
     const inSpace = stage === 0;
     cosmos.visible = inSpace;
     tops.visible = inSpace && z > -90;
-    burst.visible = inSpace && travelled < 26;
+    burst.visible = false;
     if (inSpace) {
       stars.position.copy(smoothed);
       corona.quaternion.copy(camera.quaternion);
@@ -1083,19 +1084,22 @@ export function createRayFlight(scene: THREE.Scene) {
       coronaMat.uniforms.limb.value = 0.9 / Math.sqrt(Math.max(0.05, 1 - (SUN_RADIUS * SUN_RADIUS) / (sunAway * sunAway)));
       const height = smoothed.distanceTo(EARTH) - EARTH_RADIUS;
       // The drawn map comes up through the photograph as the ground comes close.
-      const drawn = smooth((27 - height) / 17);
+      // The painted chart is for naming places from orbit; by the cloud top the ground is the photograph again.
+      const drawn = smooth((27 - height) / 17) * (1 - smooth((z + 81) / 3));
       planet.uniforms.drawn.value = drawn;
       planet.uniforms.cloudCover.value = 1 - 0.9 * smooth((20 - height) / 11);
       earthHalo.uniforms.amount.value = 1 - smooth((7 - height) / 4);
       const lowering = smooth((8.5 - height) / 3.2);
       for (const card of topCards) card.material.uniforms.amount.value = lowering;
-      const countyFade = smooth((z + 91) / 5.5);
+      // The map lines are for reading the place from orbit; they are gone before the ray meets the cloud.
+      const countyFade = smooth((z + 91) / 5.5) * (1 - smooth((z + 81) / 3));
       countyMat.opacity = countyFade * 0.9;
-      uasinMat.opacity = smooth((z + 86) / 2.5);
-      (pin.material as THREE.MeshBasicMaterial).opacity = smooth((z + 89) / 3);
+      uasinMat.opacity = smooth((z + 86) / 2.5) * (1 - smooth((z + 81) / 3));
+      (pin.material as THREE.MeshBasicMaterial).opacity = smooth((z + 89) / 3) * (1 - smooth((z + 81) / 3));
       starMat.uniforms.opacity.value = 1 - 0.85 * smooth((9 - height) / 5);
       starMat.uniforms.scale.value = Math.min(2, window.devicePixelRatio || 1);
-      orbitMat.uniforms.strength.value = 1 - smooth((z + 104) / 12);
+      // Orbits are a diagram, not something light passes: the ray never sees them.
+      orbitMat.uniforms.strength.value = 0;
       dustMat.opacity = 0.55 * (1 - smooth((z + 110) / 14));
       const opened = Math.min(1, travelled / 24);
       burst.scale.setScalar(3 + 16 * opened);
@@ -1106,8 +1110,8 @@ export function createRayFlight(scene: THREE.Scene) {
     // The cloud stays shut until the window is already large. Further out, the building is the
     // whole picture, and the outside of it does not hold up. It opens a little sooner than the
     // sill so the pasture shows on the way in.
-    if (stage > 0) {
-      immersed = 1 - smooth((smoothed.z + 4.35) / 1.15);
+    if (stage === 1) {
+      immersed = 1 - smooth((travelled - LAND_CLEAR_FROM) / LAND_CLEAR_OVER);
       veilTone = 1;
     }
     scud.visible = stage === 1 && immersed < 0.85;
@@ -1132,7 +1136,7 @@ export function createRayFlight(scene: THREE.Scene) {
 
     // ---- The ray ----------------------------------------------------------------------------------
     // Below the clouds it is daylight: the ray is a small bright bead, not a floodlight.
-    const daylight = stage === 0 ? 0 : stage === 1 ? smooth((travelled - 3) / 9) : 1;
+    const daylight = stage === 0 ? 0 : stage === 1 ? smooth((travelled - LAND_CLEAR_FROM) / 6) : 1;
     const run = stage === 2 ? Math.min(1, approach / 0.86) : 0;
     const sink = stage === 2 ? smooth((approach - 0.9) / 0.04) : 0;
     const waking = stage === 2 ? Math.max(0, Math.min(1, (approach - 0.905) / 0.055)) : 0;
@@ -1147,7 +1151,8 @@ export function createRayFlight(scene: THREE.Scene) {
     // inside the cloud it is the one thing that shows where the flight is going.
     headMat.opacity = Math.min(1, THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.7, 0.4, daylight), 0.9, run) + immersed * 0.3) * (1 - sink);
     headMat.depthTest = immersed < 0.02;
-    head.visible = sink < 1;
+    // The camera rides the ray until the window; past the sill the ray goes on ahead, to the glass.
+    head.visible = stage === 2 && smoothed.z > CASEMENT.z + 0.15 && sink < 1;
     // The trail stops well short of the lens, or its last beads fill the frame.
     const trailLen = Math.min(stage === 0 ? THREE.MathUtils.lerp(16, 3, smooth((z + 104) / 22)) : 1.2, gap * 0.6);
     const trailWidth = stage === 0 ? THREE.MathUtils.lerp(0.42, 0.14, smooth((z + 104) / 22)) : 0.16 * (1 - daylight * 0.45);
@@ -1157,7 +1162,8 @@ export function createRayFlight(scene: THREE.Scene) {
     // The trail is left outside: it must not wash out the room. The bead itself goes all the way.
     const outside = stage === 2 ? 1 - smooth(Math.min(1, approach / 0.35)) : 1;
     const trailOpacity = THREE.MathUtils.lerp(0.5, 0.3, daylight) * outside * stacked * (1 - immersed * 0.7);
-    trail.visible = trailOpacity > 0.004;
+    trail.visible = false;
+    void trailOpacity;
     trailSprites.forEach((sprite, i) => {
       const t = i / (trailSprites.length - 1);
       sprite.position.copy(head.position).addScaledVector(at.tangent, -trailLen * t);
@@ -1172,7 +1178,7 @@ export function createRayFlight(scene: THREE.Scene) {
     // ---- The land and the house -------------------------------------------------------------------
     const below = stage > 0;
     // Hidden until the cloud opens on the window. Drawn any sooner, the whole house is the picture.
-    const reveal = below ? smooth((smoothed.z + 4.35) / 1.15) : 0;
+    const reveal = stage === 2 ? 1 : stage === 1 ? 1 - immersed : 0;
     setLandscapeVisible(reveal > 0.35);
     setHouseVisible(reveal > 0.35);
     // This light has no shadows, so it shines through the wall onto the desk. It goes out as the
@@ -1184,9 +1190,9 @@ export function createRayFlight(scene: THREE.Scene) {
     if (below && smoothed.z > -4) sky.lerp(roomSky, smooth((smoothed.z + 4) / 4));
     scene.background = sky;
     // Dropping out of the cloud base: the land comes up out of the murk over the next few metres.
-    const murk = stage === 1 ? 1 - smooth((travelled - 0.4) / 4.5) : 0;
+    const murk = stage === 1 ? 1 - smooth((travelled - LAND_CLEAR_FROM) / (LAND_CLEAR_OVER + 3)) : 0;
 
-    const progress = stage === 0 ? 0.58 * (travelled / spaceLength) : stage === 1 ? 0.58 + 0.2 * (travelled / landLength) : 0.78 + 0.22 * approach;
+    const progress = stage === 0 ? 0.58 * ((travelled - spaceStart) / (spaceLength - spaceStart)) : stage === 1 ? 0.58 + 0.2 * (travelled / landLength) : 0.78 + 0.22 * approach;
     // The highland is named once the cloud has opened enough to see it.
     const text = immersed > 0.45 ? "" : caption(z);
     return { done: home, progress, caption: text, clearAir: below, approach, house: below, murk, wake: below ? wake : 0, immersed };
