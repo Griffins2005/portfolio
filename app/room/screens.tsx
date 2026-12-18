@@ -292,6 +292,15 @@ export function Television({
                     {ref.label}
                   </button>
                 ))}
+                {episodeNow.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    {...(/^https?:/.test(link.href) ? { target: "_blank", rel: "noreferrer" } : {})}
+                  >
+                    {link.label}
+                  </a>
+                ))}
               </div>
             </article>
           </div>

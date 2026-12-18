@@ -617,8 +617,8 @@ export function mountStudy(
   function frame(now: number) {
     if (!alive) return;
     const ms = now - last;
-    // The film keeps its length down to 10 fps; the room's springs stay stable at 20.
-    const dt = Math.min(mode === "arrival" ? 0.1 : 0.05, ms / 1000);
+    // Every move is timed, not sprung, so the film and the room keep their pace down to 10 fps.
+    const dt = Math.min(0.1, ms / 1000);
     last = now;
     govern(ms);
     if (mode === "arrival") stepArrival(dt);

@@ -1543,6 +1543,11 @@
   font-size: 0.85em;
 }
 
+.tv-layer .tv-controls a {
+  font-size: inherit;
+  color: var(--tv-blue);
+}
+
 .tv-layer .tv-controls button:hover {
   background: var(--tv-blue);
   color: #fff;

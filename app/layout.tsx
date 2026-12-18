@@ -122,6 +122,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Lets Next.js switch smooth scrolling off while it jumps to the top of a new page.
+      data-scroll-behavior="smooth"
       className={`${playfair.variable} ${oswald.variable} ${sourceSerif.variable} ${franklin.variable} ${caveat.variable}`}
       // Browser extensions (e.g. Zapply) inject attributes like data-zapply-theme before hydrate.
       suppressHydrationWarning
