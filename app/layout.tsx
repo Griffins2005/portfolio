@@ -71,9 +71,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/g.png",
-    shortcut: "/g.png",
-    apple: "/g.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     type: "website",
@@ -119,6 +122,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Lets Next.js switch smooth scrolling off while it jumps to the top of a new page.
+      data-scroll-behavior="smooth"
       className={`${playfair.variable} ${oswald.variable} ${sourceSerif.variable} ${franklin.variable} ${caveat.variable}`}
       // Browser extensions (e.g. Zapply) inject attributes like data-zapply-theme before hydrate.
       suppressHydrationWarning

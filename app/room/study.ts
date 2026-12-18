@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { Quality } from "./quality";
 import { createRayFlight } from "./world/ray-flight";
 import { createStudyRoom } from "./world/study-room";
 
@@ -12,7 +13,9 @@ export type StudyPick =
   /** One shelf of the bookcase: its rail and its name plate. */
   | { kind: "row"; shelf: ShelfId }
   | { kind: "journal"; index: number }
-  | { kind: "place"; id: string };
+  | { kind: "place"; id: string }
+  /** The television's power button. */
+  | { kind: "power" };
 
 export type StudyHandle = {
   /** `row` is the one shelf of the bookcase to stand close to; without it the whole case is framed. */
@@ -26,6 +29,8 @@ export type StudyHandle = {
   playArrival: () => void;
   showRoom: () => void;
   dispose: () => void;
+  /** Resolution and shadows. Antialiasing is chosen once, when the room is built. */
+  setQuality: (quality: Quality) => void;
   /** Production-audit hooks only — not product UI. */
   audit: {
     setBakeEnabled: (on: boolean) => boolean;
@@ -36,6 +41,7 @@ export type StudyHandle = {
     /** Tune the grade live: layer strengths, exposure, tone mapping. */
     setLook: (next: { sky?: number; lamp?: number; vista?: number; exposure?: number; toneMapping?: "aces" | "agx" | "neutral" }) => unknown;
     bakeStatus: () => ReturnType<ReturnType<typeof createStudyRoom>["bakeStatus"]>;
+    renderScale: () => { quality: Quality; ratio: number; cap: number; antialias: boolean; preserve: boolean };
     journalStackStatus: () => ReturnType<ReturnType<typeof createStudyRoom>["journalStackStatus"]>;
     interruptJournals: () => ReturnType<ReturnType<typeof createStudyRoom>["interruptJournals"]>;
     scrubFlight: (progress: number) => unknown;
@@ -78,6 +84,10 @@ export type StudyHandle = {
     filmBegin: () => void;
     /** Advance the held film by exactly dt seconds and draw that frame. */
     filmStep: (dt: number) => { done: boolean; progress: number; clearAir: boolean; approach: number; caption: string };
+    /** Run the whole film at a fixed step without drawing: [t, progress, immersed, clearAir, caption, x, y, z] every 0.1 s. */
+    filmTimeline: (dt?: number) => (number | string)[][];
+    /** Restart the film, run it to this many seconds without drawing, then draw that frame. */
+    filmSeek: (seconds: number) => void;
     /** Mean colour of the frame just drawn, whole and on a 4 x 3 grid (sRGB, 0-255). */
     frameStats: () => { mean: number[]; luma: number; cells: number[] };
     /**
@@ -100,19 +110,32 @@ export function mountStudy(
   },
   onPick: (pick: StudyPick) => void,
   onArrivalDone: () => void,
+  options: { quality?: Quality } = {},
 ): StudyHandle {
   let alive = true;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Only the audit scripts read pixels back after the frame; visitors do not pay for a kept buffer.
+  const preserve = navigator.webdriver || new URLSearchParams(window.location.search).has("audit");
+  let quality: Quality = options.quality ?? "auto";
+  const deviceRatio = window.devicePixelRatio || 1;
+  const capFor = (q: Quality) => (q === "hifi" ? Math.min(deviceRatio, 2) : q === "lite" ? Math.min(deviceRatio, 1) : Math.min(deviceRatio, 1.5));
+  let ratioCap = capFor(quality);
+  let ratio = ratioCap;
+  // A sharp screen hides jaggies already: past 1.5 device pixels Auto leaves multisampling to High.
+  const antialias = quality === "hifi" || (quality === "auto" && deviceRatio < 1.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias, alpha: false, preserveDrawingBuffer: preserve, powerPreference: "high-performance" });
+  renderer.setPixelRatio(ratio);
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // AgX keeps the lamp's hot spots and the window from clipping to flat white the way a camera would.
   const grade = { toneMapping: THREE.AgXToneMapping as THREE.ToneMapping, exposure: 1.0 };
   renderer.toneMapping = grade.toneMapping;
   renderer.toneMappingExposure = grade.exposure;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = quality !== "lite";
   // three r187+: PCFSoftShadowMap removed — PCF + higher maps + bias soften the contact.
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // The lamp's shadow map is drawn again only on a frame after something that casts a shadow moved.
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.setClearColor(0x6d7678, 1);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const studyRoom = createStudyRoom({ reducedMotion });
@@ -179,12 +202,47 @@ export function mountStudy(
   });
   observer.observe(canvas);
 
+  let casters: THREE.Object3D[] = [];
+  let castersAt = -Infinity;
+  let casterPoses = new Float64Array(0);
+  /** Whether anything that casts a shadow has moved, or shown or hidden, since the last call. */
+  function castersMoved() {
+    const now = performance.now();
+    if (now - castersAt > 2000) {
+      casters = [];
+      studyRoom.scene.traverse((object) => {
+        if (object.castShadow) casters.push(object);
+      });
+      castersAt = now;
+      casterPoses = new Float64Array(casters.length * 17);
+    }
+    let moved = false;
+    casters.forEach((object, index) => {
+      const at = index * 17;
+      const elements = object.matrixWorld.elements;
+      for (let k = 0; k < 16; k += 1) {
+        if (casterPoses[at + k] !== elements[k]) {
+          casterPoses[at + k] = elements[k];
+          moved = true;
+        }
+      }
+      const shown = object.visible ? 1 : 2;
+      if (casterPoses[at + 16] !== shown) {
+        casterPoses[at + 16] = shown;
+        moved = true;
+      }
+    });
+    return moved;
+  }
+
   function stepRoom(dt: number) {
     studyRoom.update(dt, shot, pullJournalIndex, pullShelf, pullIndex, shelfRow);
     renderer.toneMapping = grade.toneMapping;
     renderer.toneMappingExposure = grade.exposure;
     renderer.setClearColor(0x7a93a8, 1);
     renderer.render(studyRoom.scene, studyRoom.camera);
+    // The world matrices are this frame's once it is drawn; a move shows in the next frame's shadow.
+    if (renderer.shadowMap.enabled && castersMoved()) renderer.shadowMap.needsUpdate = true;
     const focusReady = studyRoom.contentVisible();
     if (roomRoot instanceof HTMLElement) {
       roomRoot.dataset.focusReady = focusReady ? "1" : "0";
@@ -501,6 +559,7 @@ export function mountStudy(
     renderer.toneMapping = clearAir ? grade.toneMapping : THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = clearAir ? grade.exposure : 1.08;
     renderer.setClearColor(0x070910, 1);
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(studyRoom.scene, studyRoom.camera);
   }
 
@@ -530,10 +589,44 @@ export function mountStudy(
     }
   }
 
+  // Auto quality: when frames run long, draw fewer pixels; when they stay short for a while, more.
+  const RATIO_FLOOR = 0.6;
+  const pace = { sum: 0, count: 0, calm: 0, hold: 0 };
+  function setRatio(next: number) {
+    if (Math.abs(next - ratio) < 0.01) return;
+    ratio = next;
+    renderer.setPixelRatio(ratio);
+    resize();
+  }
+  function govern(ms: number) {
+    if (quality !== "auto" || preserve || document.hidden || (mode !== "room" && mode !== "arrival")) return;
+    pace.sum += Math.min(ms, 60);
+    pace.count += 1;
+    if (pace.count < 30) return;
+    const mean = pace.sum / pace.count;
+    pace.sum = 0;
+    pace.count = 0;
+    if (pace.hold > 0) pace.hold -= 1;
+    if (mean > 24 && ratio > RATIO_FLOOR) {
+      setRatio(Math.max(RATIO_FLOOR, ratio - 0.2));
+      pace.calm = 0;
+      pace.hold = 4;
+    } else if (mean < 19 && ratio < ratioCap && pace.hold === 0) {
+      pace.calm += 1;
+      if (pace.calm >= 4) {
+        setRatio(Math.min(ratioCap, ratio + 0.2));
+        pace.calm = 0;
+      }
+    } else pace.calm = 0;
+  }
+
   function frame(now: number) {
     if (!alive) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const ms = now - last;
+    // Every move is timed, not sprung, so the film and the room keep their pace down to 10 fps.
+    const dt = Math.min(0.1, ms / 1000);
     last = now;
+    govern(ms);
     if (mode === "arrival") stepArrival(dt);
     else if (mode === "room") stepRoom(dt);
     else if (!held) renderer.clear();
@@ -543,6 +636,23 @@ export function mountStudy(
   live = true;
 
   const handle: StudyHandle = {
+    setQuality(next) {
+      quality = next;
+      ratioCap = capFor(next);
+      pace.sum = 0;
+      pace.count = 0;
+      setRatio(ratioCap);
+      const shadows = next !== "lite";
+      if (renderer.shadowMap.enabled !== shadows) {
+        renderer.shadowMap.enabled = shadows;
+        renderer.shadowMap.needsUpdate = true;
+        studyRoom.scene.traverse((object) => {
+          const material = (object as THREE.Mesh).material;
+          if (!material) return;
+          for (const item of Array.isArray(material) ? material : [material]) item.needsUpdate = true;
+        });
+      }
+    },
     focus(next, section, row = null) {
       if (section) shelfSection = section;
       shelfRow = next === "shelf" ? row : null;
@@ -591,6 +701,7 @@ export function mountStudy(
       finishFlight();
       studyRoom.snapRest();
       renderer.setClearColor(0x6d7678, 1);
+      renderer.shadowMap.needsUpdate = true;
       renderer.render(studyRoom.scene, studyRoom.camera);
     },
     dispose() {
@@ -632,6 +743,7 @@ export function mountStudy(
         return { ...look, exposure: grade.exposure };
       },
       bakeStatus: () => studyRoom.bakeStatus(),
+      renderScale: () => ({ quality, ratio, cap: ratioCap, antialias, preserve }),
       journalStackStatus: () => studyRoom.journalStackStatus(),
       interruptJournals: () => studyRoom.interruptJournals(),
       scrubFlight: (progress) => {
@@ -727,6 +839,29 @@ export function mountStudy(
           approach: frame?.approach ?? 0,
           caption: frame?.caption ?? "",
         };
+      },
+      filmTimeline: (dt = 1 / 60) => {
+        handle.playArrival();
+        mode = "idle";
+        held = true;
+        const rows: (number | string)[][] = [];
+        for (let i = 0; i < 12000; i += 1) {
+          const frame = rayFlight.update(dt, studyRoom.camera);
+          if (i % 6 === 0 || frame.done) {
+            rows.push([+(i * dt).toFixed(2), +frame.progress.toFixed(3), +frame.immersed.toFixed(2), frame.clearAir ? 1 : 0, frame.caption.split("\n")[0], ...studyRoom.camera.position.toArray().map((v) => +v.toFixed(2))]);
+          }
+          if (frame.done) break;
+        }
+        return rows;
+      },
+      filmSeek: (seconds) => {
+        handle.playArrival();
+        mode = "idle";
+        held = true;
+        arrivalDone = false;
+        const dt = 1 / 60;
+        for (let i = 0; i < Math.round(seconds / dt); i += 1) rayFlight.update(dt, studyRoom.camera);
+        stepArrival(dt);
       },
       focusTrace: (steps, dt = 1 / 60) => {
         const wasMode = mode;

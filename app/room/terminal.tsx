@@ -363,11 +363,17 @@ export function Terminal({
   const last = entries[entries.length - 1];
   const typing = Boolean(last && last.kind === "out" && draft.length < last.text.length);
 
+  const typedFrom = useRef(0);
   useEffect(() => {
     if (!last || last.kind !== "out" || draft.length >= last.text.length) return;
-    // A long answer is typed faster, so nothing takes more than about two seconds to arrive.
+    if (draft.length === 0) typedFrom.current = performance.now();
+    // Paced by the clock, not by timer ticks, so an answer arrives in about two seconds even when a
+    // busy main thread delays the ticks.
     const step = Math.max(2, Math.ceil(last.text.length / 160));
-    const id = window.setTimeout(() => setDraft(last.text.slice(0, draft.length + step)), 12);
+    const id = window.setTimeout(() => {
+      const due = Math.ceil(((performance.now() - typedFrom.current) / 2000) * last.text.length);
+      setDraft(last.text.slice(0, Math.max(draft.length + step, due)));
+    }, 12);
     return () => window.clearTimeout(id);
   }, [draft, last]);
 

@@ -320,82 +320,6 @@
   white-space: nowrap;
 }
 
-.tv-channels button,
-.tv-tiles button,
-.tv-controls button,
-.tv-btn,
-.tv-remote button,
-.puzzle button {
-  border: 1px solid #3c516c;
-  background: #172538;
-  color: #e7eef6;
-  border-radius: 4px;
-  padding: 8px;
-  font-size: 13px;
-}
-
-.tv-channels button.on {
-  background: #d9cbe4;
-  color: #241c30;
-}
-
-.tv-show h2 {
-  margin: 0 0 6px;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 26px;
-  font-weight: 560;
-}
-
-.tv-show p {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.tv-tiles,
-.puzzle {
-  display: grid;
-  gap: 6px;
-}
-
-.tv-tiles {
-  grid-template-columns: 1fr 1fr;
-}
-
-.puzzle {
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 280px;
-}
-
-.puzzle button {
-  min-height: 56px;
-  font-size: 18px;
-}
-
-.puzzle button:disabled {
-  background: #050b14;
-  color: transparent;
-}
-
-.tv-video {
-  width: 100%;
-  max-height: 46%;
-  background: #000;
-}
-
-.tv-controls,
-.tv-remote {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.tv-remote {
-  grid-column: 1 / -1;
-  align-items: center;
-}
-
 .room-nav {
   position: absolute;
   z-index: 9;
@@ -498,6 +422,7 @@
     10px 18px 28px rgba(16, 10, 6, 0.28),
     2px 4px 0 rgba(40, 24, 10, 0.08);
   transform: rotate(-0.6deg);
+  pointer-events: auto;
   animation: pad-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1250,8 +1175,8 @@
   will-change: transform;
   contain: strict;
   container: tv / size;
-  background: #05080d;
-  color: #e9eef5;
+  background: #e8ecf3;
+  color: #12151c;
   opacity: 0;
   visibility: hidden;
 }
@@ -1274,274 +1199,719 @@
     radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.28) 100%);
 }
 
+/* After maneetgupta.vercel.app's big screen: a pale page of white cards, black label pills, light
+   blue chips, one blue highlight, a "Go Back" card, big tabs down the right and a Connect row.
+   Every size is a share of the glass, so the page is laid out the same on any size of screen and
+   nothing on it ever has to scroll. Along the bottom is the set's own chin, with its power button. */
 .tv-layer .tv {
-  --tv-line: rgba(196, 214, 236, 0.16);
+  --tv-ink: #111318;
+  --tv-soft: #454b59;
+  --tv-card: #ffffff;
+  --tv-blue: #3a3fe0;
+  --tv-chip: #eef1ff;
+  --tv-chip-line: #d8ddfb;
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 23% 1fr;
-  grid-template-rows: 1fr 11.5%;
+  grid-template-rows: minmax(0, 1fr) 6.4cqh;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 78% 8%, rgba(62, 104, 168, 0.34), transparent 58%),
-    linear-gradient(180deg, #0c1420, #070b12);
+  background: #050608;
+  color: var(--tv-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: clamp(14px, 2.1cqw, 22px);
-  line-height: 1.38;
+  font-size: 1.36cqw;
+  line-height: 1.36;
 }
 
-.tv-layer .tv-channels {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.25em;
-  min-height: 0;
-  padding: 0.9em 0.7em;
-  overflow: hidden;
-  background: rgba(6, 10, 16, 0.62);
-  border-right: 1px solid var(--tv-line);
-}
-
-.tv-layer button,
-.tv-layer .tv-controls a {
-  font: inherit;
-  color: inherit;
+.tv-layer .tv[data-power="off"] {
   cursor: pointer;
-  border: 1px solid var(--tv-line);
-  border-radius: 0.5em;
-  background: rgba(142, 176, 220, 0.09);
-  padding: 0.42em 0.85em;
-  min-height: 2.1em;
-  text-decoration: none;
 }
 
-.tv-layer button:hover,
-.tv-layer .tv-controls a:hover {
-  background: rgba(142, 176, 220, 0.2);
+.tv-layer .tv-picture {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14cqw;
+  gap: 1.4cqw;
+  padding: 1.5cqw 1.5cqw 1.3cqw 1.9cqw;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f4f6fb 0%, #e6ebf7 100%);
+  animation: tv-wake 520ms ease-out both;
+}
+
+/* A panel's backlight coming up: dark, then the picture, a touch over-bright for a moment. */
+@keyframes tv-wake {
+  0% {
+    opacity: 0;
+    filter: brightness(0.2);
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.tv-layer .tv-standby {
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  color: rgba(225, 230, 240, 0.42);
+  font-size: 1.15em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  animation: tv-hint 2.8s ease-in-out infinite;
+}
+
+@keyframes tv-hint {
+  50% {
+    color: rgba(225, 230, 240, 0.7);
+  }
+}
+
+.tv-layer .tv-chin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  background: linear-gradient(180deg, #121419 0%, #0a0b0e 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tv-layer .tv-brand {
+  position: absolute;
+  left: 2.2cqw;
+  color: rgba(220, 225, 235, 0.42);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+}
+
+.tv-layer .tv .tv-power {
+  height: 4.6cqh;
+  min-width: 12cqw;
+  padding: 0 1.4cqw;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #23262e 0%, #16181d 100%);
+  color: #e6e9f0;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tv-layer .tv .tv-power svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.tv-layer .tv .tv-power:hover {
+  border-color: rgba(122, 160, 255, 0.7);
+  color: #fff;
+}
+
+.tv-layer .tv[data-power="off"] .tv-power {
+  border-color: rgba(122, 160, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 1.2cqw rgba(106, 160, 255, 0.35);
+}
+
+.tv-layer .tv-led {
+  position: absolute;
+  right: 2.4cqw;
+  width: 0.55cqw;
+  height: 0.55cqw;
+  border-radius: 50%;
+  background: #ff5a4f;
+  box-shadow: 0 0 0.6cqw rgba(255, 90, 79, 0.7);
+}
+
+.tv-layer .tv[data-power="on"] .tv-led {
+  background: #7fb2ff;
+  box-shadow: 0 0 0.6cqw rgba(127, 178, 255, 0.8);
+}
+
+.tv-layer .tv-picture button,
+.tv-layer .tv-picture a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.35em 0.8em;
+  border: 0;
+  border-radius: 0.6em;
+  background: var(--tv-chip);
+  color: var(--tv-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.tv-layer .tv button {
+  cursor: pointer;
 }
 
 .tv-layer button:focus-visible,
-.tv-layer .tv-controls a:focus-visible {
-  outline: 0.14em solid #f4efe6;
-  outline-offset: -0.14em;
+.tv-layer .tv a:focus-visible {
+  outline: 0.16em solid var(--tv-blue);
+  outline-offset: 0.12em;
 }
 
-.tv-layer .tv-channels button {
-  border-color: transparent;
-  background: transparent;
-  text-align: left;
-  padding: 0.5em 0.8em;
-  color: rgba(233, 238, 245, 0.7);
+.tv-layer .tv-main {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1cqw;
 }
 
-.tv-layer .tv-channels button.on {
-  background: rgba(233, 238, 245, 0.94);
-  color: #0b1220;
-  font-weight: 650;
-}
-
-.tv-layer .tv-show {
+.tv-layer .tv-card {
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55em;
-  padding: 1.25em 1.5em 0.9em;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(233, 238, 245, 0.35) transparent;
+  gap: 0.35em;
+  padding: 0.9em 1.2em;
+  border-radius: 1.1em;
+  background: var(--tv-card);
+  box-shadow:
+    0 0.1em 0.2em rgba(17, 19, 24, 0.04),
+    0 0.6em 1.6em rgba(40, 52, 96, 0.08);
 }
 
-.tv-layer .tv-show h2 {
+.tv-layer h2,
+.tv-layer h3,
+.tv-layer p {
   margin: 0;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.75em;
-  font-weight: 560;
-  line-height: 1.12;
 }
 
-.tv-layer .tv-show p {
-  margin: 0;
+.tv-layer h2 {
+  font-size: 2.1em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.tv-layer h3 {
+  font-size: 1.25em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tv-layer .tv-card p {
+  color: var(--tv-soft);
+}
+
+.tv-layer .tv-card .tv-sub {
+  color: var(--tv-blue);
+  font-weight: 700;
+}
+
+.tv-layer .tv-compact-only,
+.tv-layer .tv-channels-back {
+  display: none;
+}
+
+.tv-layer .tv-picture .tv-back {
+  justify-self: start;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 2.4em;
+  padding: 0.5em 0.6em 0.5em 1.1em;
+  background: var(--tv-card);
   font-size: 1em;
-  line-height: 1.38;
-  color: rgba(233, 238, 245, 0.86);
+  font-weight: 800;
 }
 
-.tv-layer .tv-show .tv-meta {
-  font-size: 0.9em;
-  letter-spacing: 0.04em;
-  color: rgba(233, 238, 245, 0.62);
+.tv-layer .tv-back i {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--tv-blue);
+  color: #fff;
 }
 
-.tv-layer .tv-tiles {
-  flex: 1;
+.tv-layer .tv-back svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 3;
+}
+
+.tv-layer .tv-picture .tv-back:hover {
+  box-shadow: 0 0 0 0.15em var(--tv-blue);
+}
+
+.tv-layer .tv-page {
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: 1fr 1fr;
-  gap: 0.6em;
+  gap: 1.1cqw;
+  overflow: hidden;
 }
 
-.tv-layer .tv-tiles button {
+.tv-layer .tv-about-page {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.tv-layer .tv-tags {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.tv-layer .tv-pill,
+.tv-layer .tv-chip {
+  display: inline-block;
+  padding: 0.3em 0.7em;
+  border-radius: 0.45em;
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tv-layer .tv-pill {
+  align-self: flex-start;
+  background: var(--tv-ink);
+  color: #fff;
+}
+
+.tv-layer .tv-chip {
+  border: 1px solid var(--tv-chip-line);
+  background: var(--tv-chip);
+  color: var(--tv-blue);
+}
+
+.tv-layer .tv-chip-grey {
+  border-color: #e3e5ea;
+  background: #f3f4f7;
+  color: var(--tv-ink);
+}
+
+.tv-layer .tv-end {
+  margin-top: auto;
+  padding-top: 0.4em;
+}
+
+.tv-layer .tv-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.6em;
+}
+
+.tv-layer .tv-hero > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+
+.tv-layer .tv-highlight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  max-width: 16em;
+  padding: 1em 1.2em;
+  border-radius: 0.8em;
+  background: linear-gradient(135deg, #4a4ff0, #2f33c9);
+  color: #fff;
+  box-shadow: 0 0.5em 1.2em rgba(58, 63, 224, 0.3);
+}
+
+.tv-layer .tv-highlight small {
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.tv-layer .tv-highlight strong {
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.tv-layer .tv-highlight span {
+  font-size: 0.8em;
+  opacity: 0.9;
+}
+
+.tv-layer .tv-pair,
+.tv-layer .tv-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1cqw;
+}
+
+.tv-layer .tv-skills {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.tv-layer .tv-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5em 0.9em;
+  border-radius: 0.6em;
+  background: #f1f4fb;
+  font-weight: 700;
+}
+
+.tv-layer .tv-card .tv-score span {
+  color: var(--tv-ink);
+  font-size: 0.85em;
+}
+
+.tv-layer .tv-score b {
+  color: var(--tv-blue);
+  font-size: 1.4em;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tv-layer .tv-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.8em 1.2em;
+}
+
+.tv-layer .tv-row .tv-tags {
+  justify-content: flex-end;
+}
+
+.tv-layer .tv-grid .tv-card {
+  gap: 0.7em;
+}
+
+.tv-layer .tv-roles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.tv-layer .tv-picture .tv-role {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.3em;
+  padding: 1em 1.1em;
+  background: var(--tv-card);
   text-align: left;
-  padding: 0.8em 0.9em;
+}
+
+.tv-layer .tv-role strong {
+  margin-top: 0.3em;
   font-size: 1.08em;
-  font-weight: 600;
-  border-radius: 0.7em;
-  background: linear-gradient(160deg, rgba(96, 136, 196, 0.34), rgba(40, 58, 88, 0.3));
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tv-layer .tv-role small {
+  color: var(--tv-blue);
+  font-size: 0.85em;
+}
+
+.tv-layer .tv-role em {
+  color: var(--tv-soft);
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.tv-layer .tv-picture .tv-role:hover {
+  box-shadow: 0 0 0 0.15em var(--tv-blue);
+}
+
+.tv-layer .tv-note {
+  align-self: center;
+  padding: 0 0.6em;
+  color: var(--tv-soft);
+  font-size: 0.85em;
+}
+
+.tv-layer .tv-episode {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
 }
 
 .tv-layer .tv-photo {
   position: relative;
-  flex: 1;
-  min-height: 7em;
-  border-radius: 0.5em;
+  padding: 0;
   overflow: hidden;
-  background: #000;
+  background: #d7dce8;
 }
 
-.tv-layer .tv-video {
-  display: block;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-  border-radius: 0.5em;
+.tv-layer .tv-photo img {
   object-fit: cover;
-  background: #000;
+}
+
+.tv-layer .tv-photo-bar {
+  position: absolute;
+  left: 0.8em;
+  right: 0.8em;
+  bottom: 0.8em;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.tv-layer .tv-picture .tv-photo-bar button {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0.3em 0.9em rgba(17, 19, 24, 0.18);
+  font-size: 0.85em;
+}
+
+.tv-layer .tv-photo-bar svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.tv-layer .tv-picture .tv-photo-bar button:hover {
+  background: var(--tv-blue);
+  color: #fff;
+}
+
+.tv-layer .tv-episode-text {
+  font-size: 0.95em;
 }
 
 .tv-layer .tv-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45em;
-  margin: 0;
-  font-size: 0.9em;
+  gap: 0.4em;
+  font-size: 0.82em;
 }
 
-.tv-layer .tv-btn {
-  align-self: flex-start;
+.tv-layer .tv-picture .tv-controls a {
+  font-size: inherit;
+  color: var(--tv-blue);
 }
 
-.tv-layer .puzzle {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.35em;
-  flex: 0 1 auto;
-  width: auto;
-  max-width: none;
-  /* A square board as tall as the room left over for it. */
-  height: min(100%, 15em);
-  aspect-ratio: 1;
-  min-height: 0;
-  align-self: flex-start;
+.tv-layer .tv-picture .tv-controls button:hover {
+  background: var(--tv-blue);
+  color: #fff;
 }
 
-.tv-layer .puzzle button {
-  min-height: 0;
-  padding: 0;
-  font-size: 1.3em;
-  font-weight: 650;
-  text-align: center;
-}
-
-.tv-layer .puzzle button:disabled {
-  background: rgba(0, 0, 0, 0.5);
-  border-color: transparent;
-  color: transparent;
-}
-
-.tv-layer .tv-remote {
-  grid-column: 1 / -1;
+.tv-layer .tv-connect {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  margin: 0;
-  padding: 0 1em;
-  background: rgba(6, 10, 16, 0.78);
-  border-top: 1px solid var(--tv-line);
-  font-size: 0.9em;
+  gap: 0.8em;
+  padding-left: 0.3em;
 }
 
-.tv-layer .tv-remote button {
-  min-width: 4.2em;
+.tv-layer .tv-connect > span:first-child {
+  margin-right: 0.6em;
+  font-size: 0.85em;
+  font-weight: 800;
+}
+
+.tv-layer .tv-picture .tv-connect a {
+  width: 2.3em;
+  height: 2.3em;
+  padding: 0;
+  border-radius: 0.6em;
+  background: var(--tv-card);
+  color: #0a66c2;
+  box-shadow: 0 0.3em 0.9em rgba(40, 52, 96, 0.1);
+}
+
+.tv-layer .tv-picture .tv-connect a[aria-label="GitHub"] {
+  color: var(--tv-ink);
+}
+
+.tv-layer .tv-picture .tv-connect a[aria-label="Email"] {
+  color: var(--tv-blue);
+}
+
+.tv-layer .tv-connect svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.tv-layer .tv-picture .tv-connect a:hover {
+  box-shadow: 0 0 0 0.15em var(--tv-blue);
+}
+
+.tv-layer .tv-channels {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+}
+
+.tv-layer .tv-picture .tv-channels button {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0.6em;
+  border-radius: 1.1em;
+  background: var(--tv-card);
+  font-size: 1.05em;
+  font-weight: 800;
+  line-height: 1.15;
   text-align: center;
+  box-shadow: 0 0.6em 1.6em rgba(40, 52, 96, 0.08);
 }
 
-.tv-layer .tv-remote span {
-  margin-left: 0.8em;
-  color: rgba(233, 238, 245, 0.55);
+.tv-layer .tv-picture .tv-channels button:hover {
+  box-shadow: 0 0 0 0.15em var(--tv-blue);
 }
 
-/* A glass too small for a side rail: the channels run along the top instead. */
+.tv-layer .tv-picture .tv-channels .tv-channels-back {
+  display: none;
+}
+
+.tv-layer .tv-skills .tv-chip {
+  font-size: 0.92em;
+}
+
+.tv-layer .tv-picture .tv-channels button.on {
+  background: linear-gradient(160deg, #4a4ff0, #2f33c9);
+  color: #fff;
+  box-shadow: 0 0.6em 1.4em rgba(58, 63, 224, 0.35);
+}
+
+/* A glass too small for the side tabs (a phone): the tabs run along the bottom, the type is larger,
+   and each channel shows its essentials in one view. */
 @container tv (max-width: 700px) {
   .tv-layer .tv {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
-    font-size: clamp(14px, 3.5cqw, 18px);
+    grid-template-rows: minmax(0, 1fr) 9.5cqh;
+    font-size: 2.7cqw;
+    line-height: 1.3;
+  }
+
+  .tv-layer .tv-picture {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.8cqw;
+    padding: 2cqw;
+  }
+
+  .tv-layer .tv-main {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .tv-layer .tv-picture .tv-back,
+  .tv-layer .tv-highlight,
+  .tv-layer .tv-pair,
+  .tv-layer .tv-row,
+  .tv-layer .tv-connect,
+  .tv-layer .tv-tags,
+  .tv-layer .tv-role small,
+  .tv-layer .tv-role em,
+  .tv-layer .tv-note,
+  .tv-layer .tv-episode-text,
+  .tv-layer .tv-brand {
+    display: none;
+  }
+
+  .tv-layer .tv-compact-only {
+    display: block;
+  }
+
+  .tv-layer h2 {
+    font-size: 1.5em;
+  }
+
+  .tv-layer h3 {
+    font-size: 1.1em;
+  }
+
+  .tv-layer .tv-card {
+    padding: 0.7em 0.9em;
+    border-radius: 0.8em;
+  }
+
+  .tv-layer .tv-page {
+    gap: 1.8cqw;
+  }
+
+  .tv-layer .tv-about-page {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .tv-layer .tv-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .tv-layer .tv-skills .tv-card {
+    gap: 0.3em;
+  }
+
+  .tv-layer .tv-skills .tv-compact-only {
+    font-size: 0.85em;
+    line-height: 1.3;
+  }
+
+  .tv-layer .tv-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .tv-layer .tv-picture .tv-role {
+    padding: 0.5em 0.8em;
+    gap: 0.15em;
+  }
+
+  .tv-layer .tv-role strong {
+    margin-top: 0.1em;
+    font-size: 0.95em;
+  }
+
+  .tv-layer .tv-role .tv-pill {
+    font-size: 0.7em;
+  }
+
+  .tv-layer .tv-episode {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .tv-layer .tv-photo-bar {
+    left: 0.5em;
+    right: 0.5em;
+    bottom: 0.5em;
   }
 
   .tv-layer .tv-channels {
     flex-direction: row;
-    justify-content: flex-start;
-    gap: 0.1em;
-    padding: 0.35em 0.5em;
-    overflow: auto hidden;
-    scrollbar-width: none;
-    border-right: 0;
-    border-bottom: 1px solid var(--tv-line);
+    gap: 1.4cqw;
   }
 
-  .tv-layer .tv-channels button {
+  .tv-layer .tv-picture .tv-channels button {
+    flex: 1 1 auto;
+    padding: 0.5em 0.6em;
+    border-radius: 0.7em;
+    font-size: 0.9em;
+  }
+
+  .tv-layer .tv-picture .tv-channels .tv-channels-back {
+    display: inline-flex;
     flex: 0 0 auto;
-    padding: 0.3em 0.6em;
-    min-height: 1.9em;
   }
 
-  .tv-layer .tv-show {
-    padding: 0.7em 0.9em 0.5em;
-    gap: 0.4em;
+  .tv-layer .tv-channels-back svg {
+    width: 1.1em;
+    height: 1.1em;
   }
 
-  .tv-layer .tv-show h2 {
-    font-size: 1.25em;
-  }
-
-  /* The channel strip already says what the Home screen's line says. */
-  .tv-layer .tv-show .tv-hint {
-    display: none;
-  }
-
-  .tv-layer .tv-tiles {
-    gap: 0.35em;
-  }
-
-  .tv-layer .tv-tiles button {
-    padding: 0.3em 0.6em;
-    min-height: 0;
-    font-size: 1em;
-    align-items: center;
-  }
-
-  .tv-layer .tv-photo {
-    min-height: 4.2em;
-  }
-
-  .tv-layer .tv-remote {
-    padding: 0.3em 0.6em;
-  }
-
-  .tv-layer .tv-remote span {
-    display: none;
-  }
-
-  .tv-layer .puzzle {
-    height: min(100%, 9.5em);
+  .tv-layer .tv .tv-power {
+    height: 7cqh;
+    min-width: 22cqw;
+    font-size: 0.62em;
   }
 }
 
@@ -1895,5 +2265,223 @@
 @media (max-width: 560px) {
   .back-room {
     bottom: 50px;
+  }
+}
+
+/* ── Skip the film ──────────────────────────────────────────────────────────────────────────────── */
+.skip-intro {
+  position: absolute;
+  z-index: 9;
+  right: 22px;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.55);
+  color: #f4efe6;
+  font: 500 13px/1 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  animation: skip-in 600ms 1.2s both ease-out;
+}
+
+.intro-credit {
+  position: absolute;
+  z-index: 9;
+  right: 22px;
+  bottom: 66px;
+  max-width: min(70vw, 420px);
+  margin: 0;
+  text-align: right;
+  color: rgba(244, 239, 230, 0.62);
+  font: 400 11px/1.4 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  animation: skip-in 600ms 1.2s both ease-out;
+}
+
+.skip-intro:hover,
+.skip-intro:focus-visible {
+  background: rgba(10, 12, 16, 0.8);
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.skip-intro kbd {
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+}
+
+@keyframes skip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ── The still study: a photograph and a table of contents for devices the room would stutter on ── */
+.still {
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 48px);
+  background: #f4ead8;
+  color: #2b2118;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.still-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto 32px;
+}
+
+.still-name {
+  margin: 0;
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+}
+
+.still-head nav {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.still a {
+  color: inherit;
+}
+
+.still-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.still-kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a5c3e;
+}
+
+.still-copy h1 {
+  margin: 0 0 14px;
+  font-family: var(--font-display), serif;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.02;
+}
+
+.still-copy > p {
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.still-notice {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid #d9c6a5;
+  border-left: 4px solid #9b1c1c;
+  border-radius: 6px;
+  background: #fbf5ea;
+}
+
+.still-notice strong {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9b1c1c;
+}
+
+.still-notice p {
+  margin: 6px 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.still-notice button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b2118;
+  color: #f4ead8;
+  font: 600 14px/1 var(--font-sans), system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.still-notice button:hover,
+.still-notice button:focus-visible {
+  background: #9b1c1c;
+}
+
+.still-photo {
+  margin: 0;
+}
+
+.still-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(43, 33, 24, 0.25);
+}
+
+.still-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  max-width: 1280px;
+  margin: 40px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.still-pages a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid #d9c6a5;
+  border-radius: 8px;
+  background: #fbf5ea;
+  text-decoration: none;
+}
+
+.still-pages a:hover,
+.still-pages a:focus-visible {
+  border-color: #2b2118;
+}
+
+.still-pages strong {
+  font-family: var(--font-display), serif;
+  font-size: 20px;
+}
+
+.still-pages span {
+  font-size: 14px;
+  color: #6b5743;
+}
+
+@media (max-width: 900px) {
+  .still-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .still-photo {
+    order: -1;
   }
 }

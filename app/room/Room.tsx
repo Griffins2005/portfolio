@@ -7,6 +7,7 @@ import {
   directories,
   GEO_CREDIT,
   journals,
+  MUSIC_CREDIT,
   places,
   shelves,
   type RoomRef,
@@ -14,9 +15,10 @@ import {
   type Volume,
 } from "@/lib/room-content";
 import "./room.css";
-import { DeskGlobe } from "./desk-globe";
 import { Television } from "./screens";
+import { decideView, qualityLabel, readQuality, rememberRoom, writeQuality, type Quality, type ViewDecision } from "./quality";
 import { createSound, type RoomSound } from "./sound";
+import { StillStudy } from "./still-study";
 import type { Shot, StudyHandle, StudyPick } from "./study";
 import { Terminal } from "./terminal";
 
@@ -206,7 +208,7 @@ function Book({
 
 function directoryLine(href: string) {
   if (href.startsWith("mailto:")) return href.slice(7);
-  if (href.startsWith("/")) return "pdf";
+  if (href.startsWith("/")) return href.endsWith(".pdf") ? "pdf" : "page";
   try {
     return new URL(href).host.replace(/^www\./, "");
   } catch {
@@ -249,6 +251,7 @@ function Directory({ onPutDown }: { onPutDown: () => void }) {
 export default function Room() {
   const [phase, setPhase] = useState<"call" | "arrival" | "room">("call");
   const [target, setTarget] = useState<Target | null>(null);
+  const [tvOn, setTvOn] = useState(false);
   const [section, setSection] = useState<ShelfId>("projects");
   const [book, setBook] = useState<number | null>(null);
   // The one shelf of the bookcase the camera stands close to; null frames the whole case.
@@ -261,8 +264,9 @@ export default function Room() {
   const [episode, setEpisode] = useState<{ id: string; nonce: number } | null>(null);
   const [rainOn, setRainOn] = useState(false);
   const [volume, setVolume] = useState(35);
-  const [filmOn, setFilmOn] = useState(false);
   const [booted, setBooted] = useState(false);
+  const [decision, setDecision] = useState<ViewDecision | null>(null);
+  const [quality, setQuality] = useState<Quality>("auto");
   const [clock, setClock] = useState("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -290,14 +294,12 @@ export default function Room() {
     setBook(null);
     setJournal(null);
     setPlaceId(null);
-    setFilmOn(false);
   }, []);
 
   /** Follow a cross-reference: go to the object in the room that keeps the related record, and open it there. */
   const go = useCallback(
     (ref: RoomRef) => {
       ensureSound()?.blip();
-      setFilmOn(false);
       setBook(null);
       setJournal(null);
       setPlaceId(null);
@@ -387,6 +389,15 @@ export default function Room() {
       activate("shelf", pick.shelf);
       return;
     }
+    if (pick.kind === "power") {
+      if (stateRef.current.target === "tv") {
+        setTvOn((current) => !current);
+        return;
+      }
+      setTvOn(true);
+      activate("tv");
+      return;
+    }
     if (pick.kind === "journal") {
       // Pad at the stack — keep current shot (usually rest); do not fly to the work close-up.
       setJournal(pick.index);
@@ -405,18 +416,30 @@ export default function Room() {
       clear();
       return;
     }
+    // Touching the set anywhere turns it on; at the set, that is all it does. Its button switches it.
+    if (pick.shot === "tv") {
+      setTvOn(true);
+      if (stateRef.current.target === "tv") return;
+    }
     activate(pick.shot);
   };
 
   useEffect(() => {
-    document.body.classList.add("room-open");
-    return () => document.body.classList.remove("room-open");
+    setDecision(decideView());
+    setQuality(readQuality());
   }, []);
 
+  const view = decision?.view;
   useEffect(() => {
-    const level = (filmOn ? volume * 0.35 : volume) / 100;
+    if (view === "static") return;
+    document.body.classList.add("room-open");
+    return () => document.body.classList.remove("room-open");
+  }, [view]);
+
+  useEffect(() => {
+    const level = volume / 100;
     soundRef.current?.setRain(rainOn, level);
-  }, [filmOn, rainOn, volume]);
+  }, [rainOn, volume]);
 
   useEffect(() => {
     const tick = () => setClock(new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
@@ -433,7 +456,7 @@ export default function Room() {
     const plate = plateRef.current;
     const caption = captionRef.current;
     const progress = progressRef.current;
-    if (!canvas || !crt || !tv || !veil || !plate || !caption || !progress) return;
+    if (view !== "room" || !canvas || !crt || !tv || !veil || !plate || !caption || !progress) return;
     let dead = false;
     let handle: StudyHandle | null = null;
     void import("./study").then(({ mountStudy }) => {
@@ -447,6 +470,7 @@ export default function Room() {
           soundRef.current?.stopIntro();
           setPhase("room");
         },
+        { quality: readQuality() },
       );
       studyRef.current = handle;
       setBooted(true);
@@ -460,7 +484,7 @@ export default function Room() {
       handle?.dispose();
       studyRef.current = null;
     };
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     const study = studyRef.current;
@@ -505,7 +529,7 @@ export default function Room() {
   const readSide = useCallback((side: "verso" | "recto") => studyRef.current?.readSide(side), []);
 
   useEffect(() => {
-    if (phase !== "call") {
+    if (phase !== "call" || view !== "room") {
       soundRef.current?.stopRing();
       return;
     }
@@ -529,7 +553,7 @@ export default function Room() {
       window.clearTimeout(timer);
       if (waiting) (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(waiting);
     };
-  }, [ensureSound, phase]);
+  }, [ensureSound, phase, view]);
 
   useEffect(() => {
     if (phase !== "arrival") {
@@ -555,9 +579,7 @@ export default function Room() {
       }
       if (phase === "arrival") {
         event.preventDefault();
-        soundRef.current?.stopIntro();
-        studyRef.current?.showRoom();
-        setPhase("room");
+        skipIntro();
         return;
       }
       if (phase === "room" && (stateRef.current.book !== null || stateRef.current.journal !== null)) {
@@ -589,14 +611,26 @@ export default function Room() {
     const sound = ensureSound();
     sound?.stopRing();
     sound?.intro();
-    setRainOn(true);
-    sound?.setRain(true, volume / 100);
     setPhase("arrival");
     if (studyRef.current) studyRef.current.playArrival();
     else pending.current = "arrival";
   }
 
   function declineCall() {}
+
+  function skipIntro() {
+    soundRef.current?.stopIntro(0.8);
+    studyRef.current?.showRoom();
+    setPhase("room");
+  }
+
+  function cycleQuality() {
+    const order: Quality[] = ["auto", "hifi", "lite"];
+    const next = order[(order.indexOf(quality) + 1) % order.length];
+    setQuality(next);
+    writeQuality(next);
+    studyRef.current?.setQuality(next);
+  }
 
   function replay() {
     clear();
@@ -664,6 +698,18 @@ export default function Room() {
             : null;
   const openChapter = openPlace?.chapters[Math.min(chapter, openPlace.chapters.length - 1)];
 
+  if (decision?.view === "static") {
+    return (
+      <StillStudy
+        decision={decision}
+        onTry={() => {
+          rememberRoom();
+          setDecision({ view: "room", reason: null, canTry: true });
+        }}
+      />
+    );
+  }
+
   return (
     <div className={`room ${phase}`} data-phase={phase} data-focus={phase === "room" ? (target ?? "rest") : undefined}>
       <a className="room-skip" href="/about">
@@ -699,20 +745,6 @@ export default function Room() {
             {phase === "room" && (
               <>
                 {target === "phone" && <Directory onPutDown={clear} />}
-                <DeskGlobe
-                  active={target === "globe"}
-                  onBody={() => {
-                    if (target === "globe" && !placeId) clear();
-                    else {
-                      setPlaceId(null);
-                      setTarget("globe");
-                    }
-                  }}
-                  onPlace={(id) => {
-                    setTarget("globe");
-                    setPlaceId((current) => (current === id ? null : id));
-                  }}
-                />
                 {folio && (
                   <aside className={`slip ${target === "phone" ? "slip-phone" : target === "window" ? "slip-window" : "slip-globe"}`} aria-label={folio.title}>
                     <button type="button" className="slip-close" onClick={() => (openPlace ? setPlaceId(null) : clear())} aria-label="Put the paper down">
@@ -768,7 +800,14 @@ export default function Room() {
               <Terminal active={phase === "room" && target === "computer"} command={command} onGo={go} />
             </div>
             <div className="screen-layer tv-layer" ref={tvRef}>
-              <Television rainOn={rainOn} onRain={setRainOn} onAudible={setFilmOn} active={phase === "room" && target === "tv"} episode={episode} onGo={go} />
+              <Television
+                active={phase === "room" && target === "tv"}
+                power={tvOn}
+                onPower={setTvOn}
+                episode={episode}
+                onGo={go}
+                onBack={clear}
+              />
             </div>
           </div>
         </div>
@@ -868,8 +907,20 @@ export default function Room() {
             {rainOn ? "Rain on" : "Rain off"}
           </button>
           <input type="range" min={0} max={100} value={volume} aria-label="Rain volume" onChange={(event) => setVolume(Number(event.target.value))} />
+          <button type="button" onClick={cycleQuality} title="Picture quality: Auto lowers the resolution when frames run slow">
+            Quality: {qualityLabel[quality]}
+          </button>
           <a href="/about">Text edition</a>
         </div>
+      )}
+
+      {phase === "arrival" && (
+        <>
+          <button type="button" className="skip-intro" onClick={skipIntro}>
+            Skip intro <kbd>Esc</kbd>
+          </button>
+          <p className="intro-credit">{MUSIC_CREDIT}</p>
+        </>
       )}
 
       {phase === "call" && (
