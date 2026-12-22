@@ -31,7 +31,7 @@ const DESK_TOP = 0.74; // slab mesh center
 const DESK_SLAB = 0.042;
 /** True desk face — props/contacts sit here (audit finding B). */
 const DESK_SURFACE = DESK_TOP + DESK_SLAB / 2;
-const DESK_X = -0.16;
+const DESK_X = -0.31;
 const DESK_Z = -0.6;
 const SCREEN = new THREE.Vector3(DESK_X + 0.38, DESK_SURFACE + 0.13, DESK_Z + 0.06);
 const READ = new THREE.Vector3(DESK_X - 0.2, DESK_SURFACE + 0.02, DESK_Z + 0.16);
@@ -68,7 +68,7 @@ const POSES: Record<Shot, Pose> = {
   computer: { position: new THREE.Vector3(SCREEN.x, SCREEN.y - 0.02, SCREEN.z + 0.68), look: new THREE.Vector3(SCREEN.x, SCREEN.y - 0.02, SCREEN.z), fov: 30 },
   work: { position: new THREE.Vector3(READ.x + 0.04, 0.98, READ.z + 0.5), look: new THREE.Vector3(READ.x, DESK_SURFACE + 0.03, READ.z), fov: 28 },
   // From the front-left corner of the desk, so the journal stack and the lamp stay out of the way.
-  globe: { position: new THREE.Vector3(DESK_X - 0.4, 1.14, DESK_Z + 0.3), look: new THREE.Vector3(DESK_X - 0.46, DESK_SURFACE + 0.19, DESK_Z - 0.12), fov: 32 },
+  globe: { position: new THREE.Vector3(DESK_X - 0.36, 1.14, DESK_Z + 0.3), look: new THREE.Vector3(DESK_X - 0.42, DESK_SURFACE + 0.19, DESK_Z - 0.12), fov: 32 },
   phone: { position: new THREE.Vector3(-0.46, 1.22, -0.52), look: new THREE.Vector3(-1.08, 1.22, -0.52), fov: 34 },
   // Far enough back that all three shelves and their labels are in frame (the top and bottom rows were cut off).
   shelf: { position: new THREE.Vector3(0.5, 1.15, 0.3), look: new THREE.Vector3(0.63, 1.14, -0.98), fov: 40 },
@@ -635,7 +635,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   const LAMP_COLOR = new THREE.Color(1.0, 0.71, 0.42);
   const SKY_COLOR = new THREE.Color(0.82, 0.88, 1.0);
   // Behind the journals, in front of the window: in frame from the resting chair.
-  const lampX = DESK_X - 0.24;
+  const lampX = DESK_X - 0.09;
   const lampZ = DESK_Z - 0.16;
   const bulbY = DESK_SURFACE + 0.365;
   const lampLight = new THREE.SpotLight(LAMP_COLOR, 1, 0, 1.05, 0.35, 2);
@@ -1667,7 +1667,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   scene.add(monitor);
   // Mains lead: out of the back, down behind the desk and up into a wall socket.
   const cableMat = standard({ color: "#1c1b19", roughness: 0.6, metalness: 0.02 });
-  const socketAt = new THREE.Vector3(0.34, 0.3, WALL_Z + 0.04);
+  const socketAt = new THREE.Vector3(SCREEN.x + 0.12, 0.3, WALL_Z + 0.04);
   const leadFrom = new THREE.Vector3(SCREEN.x + 0.024, SCREEN.y - 0.066, SCREEN.z + humpBack - 0.008);
   const lead = new THREE.Mesh(
     trackGeometry(
@@ -1989,7 +1989,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
     });
   });
 
-  const globeX = DESK_X - 0.46;
+  const globeX = DESK_X - 0.42;
   const globeZ = DESK_Z - 0.12;
   const globeY = DESK_SURFACE + 0.21;
   // Pedestal only — no brass meridian / cradle ring (reads as a toy hoop).
@@ -2057,7 +2057,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   // open shelves, all of them higher than the monitor so nothing on the desk stands in front of a
   // book. Each shelf's name is on a plate on the rail the books stand on.
   const shelf = new THREE.Group();
-  const CASE = { x0: 0.445, x1: 0.84, back: WALL_Z + 0.012, front: -0.84, stile: 0.04, top: 1.84 };
+  const CASE = { x0: 0.29, x1: 0.84, back: WALL_Z + 0.012, front: -0.84, stile: 0.04, top: 1.84 };
   const caseX = (CASE.x0 + CASE.x1) / 2;
   const caseW = CASE.x1 - CASE.x0;
   const caseD = CASE.front - CASE.back;
@@ -2104,8 +2104,8 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
     reading: [0.168, 0.158, 0.174],
   };
   const rows: { id: ShelfId; floor: number; thick: number; titles: string[]; colors: string[] }[] = [
-    { id: "projects", floor: 1.62, thick: 0.05, titles: shelves.projects.map((item) => item.title), colors: ["#1e3a32", "#1c2740", "#6a3a28", "#6e2430", "#4a2a24"] },
-    { id: "research", floor: 1.355, thick: 0.074, titles: shelves.research.map((item) => item.title), colors: ["#1c2740", "#6e2430"] },
+    { id: "projects", floor: 1.355, thick: 0.05, titles: shelves.projects.map((item) => item.title), colors: ["#1e3a32", "#1c2740", "#6a3a28", "#6e2430", "#4a2a24"] },
+    { id: "research", floor: 1.62, thick: 0.074, titles: shelves.research.map((item) => item.title), colors: ["#1c2740", "#6e2430"] },
     { id: "reading", floor: 1.09, thick: 0.05, titles: shelves.reading.map((item) => item.title), colors: ["#5c4030", "#3e3428", "#6a4a30"] },
   ];
   const ROW_CLEAR = 0.225;
@@ -2240,7 +2240,7 @@ export function createStudyRoom(opts: { reducedMotion?: boolean } = {}) {
   };
   framed.shelf = () => framePose("shelf", caseSubject, { fov: 44, fillX: 0.94, fillY: 0.84, yaw: -0.07, pitch: -0.1, maxDistance: ROOM_FRONT - 0.13 - CASE.front });
   for (const row of rows) {
-    const tilt = row.id === "projects" ? -0.2 : row.id === "research" ? -0.04 : 0.1;
+    const tilt = row.id === "research" ? -0.2 : row.id === "projects" ? -0.04 : 0.1;
     framed[`shelf:${row.id}`] = () =>
       framePose(`shelf:${row.id}`, rowSubjects[row.id], { fov: 36, fillX: 0.9, fillY: 0.5, yaw: -0.05, pitch: tilt, maxDistance: 1.05 });
   }

@@ -388,6 +388,7 @@
 
 .back-room {
   left: 50%;
+  bottom: 46px;
   transform: translateX(-50%);
   border: 0;
   background: transparent;

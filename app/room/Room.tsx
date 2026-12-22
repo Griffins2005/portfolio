@@ -497,11 +497,12 @@ export default function Room() {
   // At the bookcase the up and down arrows, and the wheel, step from shelf to shelf.
   useEffect(() => {
     if (phase !== "room" || target !== "shelf" || book !== null) return;
-    const order: ShelfId[] = ["projects", "research", "reading"];
+    // Top to bottom as they stand in the case.
+    const order: ShelfId[] = ["research", "projects", "reading"];
     const step = (down: boolean) => {
       const current = stateRef.current.row;
       // From the whole case, down goes to the top shelf first: the shelves are read from the top.
-      const next = current === null ? (down ? "projects" : "reading") : order[Math.max(0, Math.min(order.length - 1, order.indexOf(current) + (down ? 1 : -1)))];
+      const next = current === null ? (down ? order[0] : order[order.length - 1]) : order[Math.max(0, Math.min(order.length - 1, order.indexOf(current) + (down ? 1 : -1)))];
       setRow(next);
       setSection(next);
     };

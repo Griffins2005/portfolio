@@ -20,7 +20,7 @@ const kenya = kenyaJson as unknown as { arcs: Ring[]; uasin: Ring };
 
 const REST_POSITION = new THREE.Vector3(0.06, 1.2, 0.37);
 const REST_LOOK = new THREE.Vector3(0.0, 0.94, -0.9);
-const SCREEN_GLASS = new THREE.Vector3(0.22, 0.892, -0.53);
+const SCREEN_GLASS = new THREE.Vector3(0.07, 0.892, -0.53);
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 const SUN = new THREE.Vector3(-1.2, 1.6, -250);
@@ -340,8 +340,8 @@ export function createRayFlight(scene: THREE.Scene) {
       landEndRay.clone(),
       new THREE.Vector3(-0.98, 1.4, -2.5),
       new THREE.Vector3(-0.74, 1.3, -1.12),
-      new THREE.Vector3(-0.35, 1.16, -0.68),
-      new THREE.Vector3(0.08, 1.02, -0.5),
+      new THREE.Vector3(-0.5, 1.16, -0.68),
+      new THREE.Vector3(-0.07, 1.02, -0.5),
       SCREEN_GLASS,
     ],
     false,
