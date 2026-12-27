@@ -29,7 +29,7 @@ export default function Penalty() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (decideView().view === "static") {
-      router.replace("/");
+      router.replace("/" + window.location.search);
       return;
     }
     router.prefetch("/");
