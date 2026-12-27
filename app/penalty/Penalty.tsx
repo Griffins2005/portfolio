@@ -74,7 +74,7 @@ export default function Penalty() {
       if (step[event.key]) {
         event.preventDefault();
         pitch.nudge(...step[event.key]);
-      } else if (event.key === "Enter" || event.key === " ") {
+      } else if ((event.key === "Enter" || event.key === " ") && !(event.target as Element | null)?.closest?.("button, a")) {
         event.preventDefault();
         if (pitch.shoot()) setStage("shot");
       }
