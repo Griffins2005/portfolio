@@ -57,3 +57,6 @@ tools/bake/.cache/
 
 # verification harness dependencies
 tools/verify/node_modules/
+
+# capture output from tools/verify (screenshots, frames, recordings)
+audit/

@@ -8,7 +8,8 @@ export type RoomSound = {
   stopRing: () => void;
   blip: () => void;
   intro: () => void;
-  stopIntro: () => void;
+  /** Fade the intro music out over this many seconds (default 2.5). */
+  stopIntro: (seconds?: number) => void;
 };
 
 export function createSound(): RoomSound | null {
@@ -36,7 +37,10 @@ export function createSound(): RoomSound | null {
   source.connect(windFilter).connect(wind).connect(ctx.destination);
   source.start();
 
-  const introNodes: OscillatorNode[] = [];
+  // "Numinous Shine", Kevin MacLeod (incompetech.com), CC BY 4.0: the opening 20 s, faded at the end.
+  const music = new Audio("/room/audio/numinous-shine.mp3");
+  music.preload = "auto";
+  let fade = 0;
   let ringOn = false;
   let ringTimer = 0;
 
@@ -89,28 +93,26 @@ export function createSound(): RoomSound | null {
       osc.stop(ctx.currentTime + 0.06);
     },
     intro() {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(210, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(70, ctx.currentTime + 12);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.018, ctx.currentTime + 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 12.4);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 12.5);
-      introNodes.push(osc);
+      window.clearInterval(fade);
+      music.currentTime = 0;
+      music.volume = 0.5;
+      void music.play().catch(() => {
+        /* no audio without a gesture; the film runs silent */
+      });
     },
-    stopIntro() {
-      while (introNodes.length) {
-        const osc = introNodes.pop();
-        try {
-          osc?.stop();
-        } catch {
-          /* already stopped */
+    stopIntro(seconds = 2.5) {
+      window.clearInterval(fade);
+      if (music.paused) return;
+      const from = music.volume;
+      const start = performance.now();
+      fade = window.setInterval(() => {
+        const t = Math.min(1, (performance.now() - start) / (seconds * 1000));
+        music.volume = from * (1 - t);
+        if (t >= 1) {
+          window.clearInterval(fade);
+          music.pause();
         }
-      }
+      }, 50);
     },
   };
 }

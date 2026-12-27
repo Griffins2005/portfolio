@@ -184,5 +184,7 @@ export { find, get, order };
 export const GEO_CREDIT =
   "Arrival geography uses Natural Earth land and country outlines and a simplified Kenya county mesh adapted from DebunkTech/kenya-map. The western mark sits inside Uasin Gishu. It is not a home address.";
 
+export const MUSIC_CREDIT = "Intro music: “Numinous Shine” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.";
+
 export const SPACE_CREDIT =
   "The Sun, Mercury and Venus use Solar System Scope textures (CC BY 4.0), from NASA elevation and imagery. The Earth photograph is NASA's Blue Marble.";

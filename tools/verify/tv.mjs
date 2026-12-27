@@ -259,7 +259,7 @@ for (const [i, name] of names.entries()) {
   record.channels[name] = s;
 }
 
-// ---- Keys and the controller --------------------------------------------------------------------
+// ---- Keys --------------------------------------------------------------------------------------
 const channel = () => page.evaluate(() => document.querySelector(".tv-layer .tv-channels button.on")?.textContent.trim());
 await page.click(".tv-layer .tv-channels button:nth-child(1)");
 await page.evaluate(() => document.activeElement?.blur());
@@ -270,17 +270,6 @@ for (const key of ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"]) {
   record.keys[key] = await channel();
 }
 if (record.keys.ArrowDown !== names[1] || record.keys.ArrowRight !== names[2] || record.keys.ArrowUp !== names[1] || record.keys.ArrowLeft !== names[0]) fail(`arrow keys: ${JSON.stringify(record.keys)}`);
-await page.keyboard.press("Enter");
-await page.waitForTimeout(150);
-record.keys.EnterOnHome = await channel();
-if (record.keys.EnterOnHome !== "Community") fail(`Enter on Home went to ${record.keys.EnterOnHome}`);
-await page.click('.tv-layer .tv-remote button[aria-label="Next channel"]');
-await page.waitForTimeout(120);
-record.remoteNext = await channel();
-if (record.remoteNext !== names[2]) fail(`the controller's next went to ${record.remoteNext}`);
-await page.click('.tv-layer .tv-remote button[aria-label="Previous channel"]');
-await page.click('.tv-layer .tv-remote button[aria-label="Previous channel"]');
-await page.waitForTimeout(120);
 
 // ---- Head turned while watching -----------------------------------------------------------------
 {

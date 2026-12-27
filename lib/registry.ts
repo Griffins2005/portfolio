@@ -163,7 +163,7 @@ export const records: ContentRecord[] = [
     body: [
       `${identity.name}. First-generation student at Cornell, ${identity.education.degree}, class of ${identity.gradYear}.`,
       `Concentration in ${identity.education.concentration}. ${identity.education.minorDeclared ? "Minor" : "Intended minor"} in ${identity.education.minor}${identity.education.minorDeclared ? "" : ", not yet declared"}.`,
-      "Mang'u High School, Kenya, then Ithaca. The work is software that can be checked: agents with a gate, products with a data model, research with a field behind it.",
+      "My work concerns software whose behaviour can be verified: AI agents that act only behind explicit checks, products built on a sound data model, and research accountable to the field it serves.",
       "Summer 2027 · co-op for spring or fall 2027 · SWE and ML internships.",
     ],
     placements: ["crt", "route"],
