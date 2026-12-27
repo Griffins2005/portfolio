@@ -2269,6 +2269,15 @@
   }
 }
 
+/* A short window: the TV's power rocker sits low and centred, so the way back moves to the side. */
+@media (max-height: 520px) {
+  .back-room {
+    left: auto;
+    right: 14px;
+    transform: none;
+  }
+}
+
 /* ── Skip the film ──────────────────────────────────────────────────────────────────────────────── */
 .skip-intro {
   position: absolute;
