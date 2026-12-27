@@ -2486,3 +2486,19 @@
     order: -1;
   }
 }
+
+/* The glare the penalty ends in: on the first paint of the study, then lifting off the room. */
+.arrive-light {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #fff1dc 60%, #f6e2c2);
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+html.from-light .arrive-light {
+  opacity: 1;
+  transition: none;
+}

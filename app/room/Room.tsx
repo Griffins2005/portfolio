@@ -265,6 +265,7 @@ export default function Room() {
   const [rainOn, setRainOn] = useState(false);
   const [volume, setVolume] = useState(35);
   const [booted, setBooted] = useState(false);
+  const [fromLight, setFromLight] = useState(false);
   const [decision, setDecision] = useState<ViewDecision | null>(null);
   const [quality, setQuality] = useState<Quality>("auto");
   const [clock, setClock] = useState("");
@@ -427,7 +428,25 @@ export default function Room() {
   useEffect(() => {
     setDecision(decideView());
     setQuality(readQuality());
+    // Arriving from the penalty: the floodlight's glare is still on screen; the study takes over under it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("from") === "penalty") {
+      url.searchParams.delete("from");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setPhase("room");
+      pending.current = "room";
+      setFromLight(true);
+    } else document.documentElement.classList.remove("from-light");
   }, []);
+
+  useEffect(() => {
+    if (!fromLight || !booted) return;
+    const id = window.setTimeout(() => {
+      document.documentElement.classList.remove("from-light");
+      setFromLight(false);
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [booted, fromLight]);
 
   const view = decision?.view;
   useEffect(() => {
@@ -945,6 +964,7 @@ export default function Room() {
           </div>
         </section>
       )}
+      <div className="arrive-light" aria-hidden="true" />
     </div>
   );
 }
